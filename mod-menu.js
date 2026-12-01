@@ -185,6 +185,49 @@
     stiffArmCooldown = 8;
   }
 
+  function applyAlwaysCatch() {
+    if (!gameplayMods.alwaysCatch) return;
+
+    try {
+      if (!window.global || window.global._d01 === undefined) return;
+      var balls = window._si(window.global._d01);
+      if (!balls) return;
+
+      var ball = null;
+      eachList(balls, function (b) {
+        if (!ball && b) ball = b;
+      });
+      if (!ball) return;
+
+      // Only act if the ball is in the air (no holder)
+      if (ball._X_ !== undefined && ball._X_ !== null && ball._X_ !== -4) return;
+
+      // Make your receivers sprint toward the ball
+      eachFieldPlayer(function (player) {
+        if (!player) return;
+        if (!(player._lT === true || player._lT === 1)) return;
+
+        // Big speed boost
+        if (player._7j && typeof window._Yi === "function") {
+          try {
+            window._Yi(player._7j, "speed", 18);
+            window._Yi(player._7j, "max_speed", 18);
+          } catch (e) {}
+        }
+
+        // Move them toward the ball
+        if (typeof player.x === "number" && typeof ball.x === "number") {
+          var dx = ball.x - player.x;
+          var dy = (ball.y || 0) - (player.y || 0);
+          var dist = Math.sqrt(dx * dx + dy * dy) || 1;
+
+          player.x += (dx / dist) * 3.5;
+          player.y += (dy / dist) * 3.5;
+        }
+      });
+    } catch (err) {}
+  }
+
   function forceClockFrozen(match) {
     if (!match) return;
     if (!frozenClock) {
@@ -256,14 +299,7 @@
     var originalCatch = window._j31;
     if (typeof originalCatch === "function" && !originalCatch.__jaxHooked) {
       window._j31 = function (_bi, _ci) {
-        // Prevent defenders from catching
         if (gameplayMods.noInterceptions && _bi && !_bi._lT) return 0;
-    
-        // Force your players to catch
-        if (gameplayMods.alwaysCatch && _bi && (_bi._lT === true || _bi._lT === 1)) {
-          return 1; // force successful catch
-        }
-    
         return originalCatch.apply(this, arguments);
       };
       window._j31.__jaxHooked = true;
@@ -325,6 +361,10 @@
         });
         applyAutoStiffArm();
       }
+
+      // Always Catch - receivers sprint to the ball
+      applyAlwaysCatch();
+
       try {
         eachFieldPlayer(function (player) {
           if (!player || !player._7j) return;
@@ -484,7 +524,7 @@
   }
 
   function maxTeamMorale() {
-    if (typeof window._si !== "function" || typeof window._wi !== "function" || typeof window._zi !== "function" || typeof window._Yi !== "function") return;
+    if (typeof window._si !== "function" || typeof window._wi !== "function" || typeof window._zi !== "function" || typeof window._Yi === "function") return;
     try {
       eachList(window._si(64), function (team) {
         if (!team) return;
