@@ -41,12 +41,13 @@
   var stiffArmCooldown = 0;
   var uiState = 0;
 
+  // Clean ticker message
   if (typeof window._Q_ === "function") {
     window._Q_ = function () {
       tickerMessageIndex = (tickerMessageIndex + 1) % 2;
       return tickerMessageIndex === 0
-        ? "this mod so tuff boiiii"
-        : "Mod made by unity <3";
+        ? "UNITY.LOLZ THE BEST EXPLOITER"
+        : "this was made by unity <3";
     };
   }
 
@@ -58,7 +59,7 @@
       }
     });
     if (typeof gameplayMods.playerSpeedMult === "number") {
-      gameplayMods.playerSpeedMult = Math.max(1, Math.min(gameplayMods.playerSpeedMult, 5));
+      gameplayMods.playerSpeedMult = Math.max(1, Math.min(gameplayMods.playerSpeedMult, 6));
     } else {
       gameplayMods.playerSpeedMult = 1;
     }
@@ -199,18 +200,18 @@
       });
       if (!ball) return;
 
-      // Only act if the ball is in the air
+      // Only when ball is in the air
       if (ball._X_ !== undefined && ball._X_ !== null && ball._X_ !== -4) return;
 
       eachFieldPlayer(function (player) {
         if (!player) return;
         if (!(player._lT === true || player._lT === 1)) return;
 
-        // Speed boost while chasing the ball
+        // Strong speed boost while chasing
         if (player._7j && typeof window._Yi === "function") {
           try {
-            window._Yi(player._7j, "speed", 18);
-            window._Yi(player._7j, "max_speed", 18);
+            window._Yi(player._7j, "speed", 20);
+            window._Yi(player._7j, "max_speed", 20);
           } catch (e) {}
         }
 
@@ -219,8 +220,8 @@
           var dy = (ball.y || 0) - (player.y || 0);
           var dist = Math.sqrt(dx * dx + dy * dy) || 1;
 
-          player.x += (dx / dist) * 3.8;
-          player.y += (dy / dist) * 3.8;
+          player.x += (dx / dist) * 4.2;
+          player.y += (dy / dist) * 4.2;
         }
       });
     } catch (err) {}
@@ -374,15 +375,16 @@
       // Always Catch
       applyAlwaysCatch();
 
-      // Player Speed Multiplier
-      if (gameplayMods.playerSpeedMult && gameplayMods.playerSpeedMult !== 1) {
+      // Player Speed
+      if (gameplayMods.playerSpeedMult && gameplayMods.playerSpeedMult > 1) {
         eachFieldPlayer(function (player) {
           if (!player || !player._7j) return;
           if (!(player._lT === true || player._lT === 1)) return;
           try {
             if (typeof window._Yi === "function") {
-              window._Yi(player._7j, "speed", 5 * gameplayMods.playerSpeedMult);
-              window._Yi(player._7j, "max_speed", 5 * gameplayMods.playerSpeedMult);
+              var spd = 4.5 * gameplayMods.playerSpeedMult;
+              window._Yi(player._7j, "speed", spd);
+              window._Yi(player._7j, "max_speed", spd);
             }
           } catch (e) {}
         });
@@ -502,10 +504,10 @@
     return true;
   }
 
-  function notifyRefresh() { alert("Changes will show on refresh."); }
+  function notifyRefresh() { alert("Changes will show after refresh."); }
   function val(id) { return document.getElementById(id).value.replace(/[^0-9.\-eE+]/g, ""); }
   function add(id, delta) {
-    var el = document.getElementdocument.getElementById(id);
+    var el = document.getElementById(id);
     var n = parseFloat(el.value);
     if (isNaN(n)) n = 0;
     el.value = String(n + delta);
@@ -584,13 +586,13 @@
 
   var speedSlider = document.getElementById("v-speed");
   if (speedSlider) {
-    speedSlider.max = 5;
+    speedSlider.max = 6;
     speedSlider.value = gameplayMods.playerSpeedMult;
     document.getElementById("v-speed-label").textContent = Number(gameplayMods.playerSpeedMult).toFixed(1) + "x";
     speedSlider.oninput = function () {
       var v = parseFloat(this.value);
       if (isNaN(v)) v = 1;
-      v = Math.max(1, Math.min(v, 5));
+      v = Math.max(1, Math.min(v, 6));
       gameplayMods.playerSpeedMult = v;
       document.getElementById("v-speed-label").textContent = v.toFixed(1) + "x";
       saveGameplayMods();
@@ -600,7 +602,7 @@
   document.getElementById("a-give-td").onclick = function () {
     var match = activeMatch();
     if (!match) { alert("You must be in a game."); return; }
-    alert("Give TD is running. Close the menu when ready.");
+    alert("Give TD running. Close the menu when ready.");
     var controller = activeController();
     if (!controller || typeof window._hB !== "function") return;
     clearGameDialogs(controller);
@@ -615,7 +617,7 @@
   document.getElementById("a-win-game").onclick = function () {
     var match = activeMatch();
     if (!match) { alert("You must be in a game."); return; }
-    alert("Win Game is running. Close the menu when ready.");
+    alert("Win Game running. Close the menu when ready.");
     var controller = activeController();
     if (!controller || typeof window._5g1 !== "function") return;
     if (match._Sb1 && match._0z !== undefined) {
@@ -629,7 +631,7 @@
 
   document.getElementById("a-morale-max").onclick = function () {
     maxTeamMorale();
-    alert("Team morale is now maxed.");
+    alert("Team morale maxed.");
   };
 
   document.getElementById("c-plus").onclick = function () { add("v-credits", 1000); };
