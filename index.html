@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -10,10 +9,101 @@
 <link rel="icon" type="image/jpeg" href="img/icon.jpg">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
-html,body{margin:0;padding:0;background:#000;border:0;overflow:hidden}
+html,body{margin:0;padding:0;background:#000;border:0;overflow:hidden;height:100%}
 canvas{image-rendering:optimizeSpeed;image-rendering:pixelated;touch-action:none;-ms-touch-action:none;margin:0;padding:0;border:0}
 div.gm4html5_div_class{margin:0;padding:0;border:0}
 #GM4HTML5_loadingscreen{display:none!important}
+
+/* ===== INTRO ANIMATION ===== */
+#intro {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: #000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: "Press Start 2P", monospace;
+  color: #fff;
+  transition: opacity 0.8s ease;
+}
+#intro.fade-out {
+  opacity: 0;
+  pointer-events: none;
+}
+#eye {
+  width: 180px;
+  height: 90px;
+  position: relative;
+  margin-bottom: 40px;
+}
+#eye-white {
+  width: 180px;
+  height: 90px;
+  background: #fff;
+  border-radius: 50%;
+  position: relative;
+  overflow: hidden;
+  border: 4px solid #222;
+  box-shadow: 0 0 30px rgba(255,255,255,0.3);
+}
+#pupil {
+  width: 42px;
+  height: 42px;
+  background: #111;
+  border-radius: 50%;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  transition: transform 0.15s ease;
+}
+#pupil::after {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  background: #fff;
+  border-radius: 50%;
+  top: 8px;
+  left: 10px;
+  opacity: 0.9;
+}
+#eyelid {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: #000;
+  border-radius: 50%;
+  transform-origin: top;
+  animation: openEye 1.8s ease-out forwards;
+}
+@keyframes openEye {
+  0% { transform: scaleY(1); }
+  60% { transform: scaleY(1); }
+  100% { transform: scaleY(0); }
+}
+#intro-text {
+  font-size: 14px;
+  letter-spacing: 3px;
+  opacity: 0;
+  animation: showText 0.6s ease 2.1s forwards;
+  text-align: center;
+  line-height: 1.8;
+}
+#intro-text .line2 {
+  font-size: 18px;
+  margin-top: 18px;
+  color: #4da6ff;
+}
+@keyframes showText {
+  to { opacity: 1; }
+}
+
+/* ===== ORIGINAL STYLES ===== */
 #jax-open{
   position:fixed;top:12px;right:12px;z-index:10000;
   font-family:"Press Start 2P",monospace;font-size:11px;color:#fff;
@@ -108,6 +198,21 @@ div.gm4html5_div_class{margin:0;padding:0;border:0}
 </style>
 </head>
 <body>
+
+<!-- INTRO OVERLAY -->
+<div id="intro">
+  <div id="eye">
+    <div id="eye-white">
+      <div id="pupil"></div>
+    </div>
+    <div id="eyelid"></div>
+  </div>
+  <div id="intro-text">
+    I SEE YOU...<br>
+    <div class="line2">RETRO BOWL</div>
+  </div>
+</div>
+
 <div class="gm4html5_div_class" id="gm4html5_div_id">
   <img src="html5game/splash.png" id="GM4HTML5_loadingscreen" style="display:none" alt="">
   <canvas id="canvas" width="853" height="480" tabindex="0">
@@ -226,7 +331,7 @@ div.gm4html5_div_class{margin:0;padding:0;border:0}
     <button class="fullbtn" type="button" id="a-reload" tabindex="-1" style="margin-top:8px">RELOAD GAME</button>
   </div>
   <div id="jax-foot">
-    <a href="https://github.com/jaxsonbunch/retro-bowl-modded" target="_blank" rel="noopener noreferrer" tabindex="-1">VIEW SOURCE CODE</a>
+    <a href="https://github.com/unity-cpu/retro-bowl-modded" target="_blank" rel="noopener noreferrer" tabindex="-1">VIEW SOURCE CODE</a>
   </div>
 </div>
 
@@ -250,6 +355,42 @@ div.gm4html5_div_class{margin:0;padding:0;border:0}
     </div>
   </div>
 </div>
+
+<script>
+// Intro animation logic
+(function() {
+  const intro = document.getElementById('intro');
+  const pupil = document.getElementById('pupil');
+
+  // Make the eye look around a bit
+  let lookIndex = 0;
+  const looks = [
+    {x: -18, y: -8},
+    {x: 20, y: 6},
+    {x: -10, y: 12},
+    {x: 15, y: -10},
+    {x: 0, y: 0}
+  ];
+
+  const lookInterval = setInterval(() => {
+    if (lookIndex < looks.length) {
+      const look = looks[lookIndex];
+      pupil.style.transform = `translate(calc(-50% + ${look.x}px), calc(-50% + ${look.y}px))`;
+      lookIndex++;
+    } else {
+      clearInterval(lookInterval);
+    }
+  }, 450);
+
+  // Fade out intro after animation
+  setTimeout(() => {
+    intro.classList.add('fade-out');
+    setTimeout(() => {
+      intro.style.display = 'none';
+    }, 900);
+  }, 4200);
+})();
+</script>
 
 <script src="html5game/RetroBowl.js"></script>
 <script src="mod-menu.js"></script>
