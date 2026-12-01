@@ -255,7 +255,14 @@
     var originalCatch = window._j31;
     if (typeof originalCatch === "function" && !originalCatch.__jaxHooked) {
       window._j31 = function (_bi, _ci) {
+        // Prevent defenders from catching
         if (gameplayMods.noInterceptions && _bi && !_bi._lT) return 0;
+    
+        // Force your players to catch
+        if (gameplayMods.alwaysCatch && _bi && (_bi._lT === true || _bi._lT === 1)) {
+          return 1; // force successful catch
+        }
+    
         return originalCatch.apply(this, arguments);
       };
       window._j31.__jaxHooked = true;
