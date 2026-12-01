@@ -31,6 +31,7 @@
     unlimitedDowns: false,
     infiniteStamina: false,
     noInterceptions: false,
+    alwaysCatch: false,
     autoStiffArm: false,
     playerSpeedMult: 1
   });
