@@ -10,38 +10,37 @@
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
 html,body{margin:0;padding:0;background:#000;border:0;overflow:hidden;height:100%}
-canvas{image-rendering:optimizeSpeed;image-rendering:pixelated;touch-action:none;-ms-touch-action:none;margin:0;padding:0;border:0}
+canvas{image-rendering:optimizeSpeed;image-rendering:pixelated;touch-action:none;margin:0;padding:0;border:0}
 div.gm4html5_div_class{margin:0;padding:0;border:0}
 #GM4HTML5_loadingscreen{display:none!important}
 
-/* ===== COOLER MOD MENU ===== */
 #jax-open{
   position:fixed;top:14px;right:14px;z-index:10000;
   font-family:"Press Start 2P",monospace;font-size:11px;color:#fff;
-  background:linear-gradient(135deg,#1a4fd6,#0d2e8a);
-  border:2px solid #5b9dff;
-  border-radius:8px;
-  padding:12px 16px;cursor:pointer;
-  box-shadow:0 0 15px rgba(26,79,214,0.6);
+  background:linear-gradient(135deg,#1a4fd6,#0b2d8f);
+  border:2px solid #5ba3ff;
+  border-radius:10px;
+  padding:13px 18px;cursor:pointer;
+  box-shadow:0 0 18px rgba(26,79,214,0.7);
   transition:all .2s ease;
 }
-#jax-open:hover{transform:scale(1.05);box-shadow:0 0 25px rgba(91,157,255,0.8)}
+#jax-open:hover{transform:scale(1.06);box-shadow:0 0 28px rgba(91,163,255,0.9)}
 #jax-open.hidden{opacity:0;visibility:hidden;pointer-events:none}
 
 #jax-dimmer{
-  position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.65);
+  position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.7);
   opacity:0;visibility:hidden;pointer-events:none;
   transition:opacity .3s ease;
 }
 #jax-dimmer.visible{opacity:1;visibility:visible;pointer-events:auto}
 
 #jax-panel{
-  position:fixed;top:12px;right:12px;bottom:12px;z-index:10001;width:380px;
-  font-family:"Press Start 2P",monospace;font-size:11px;color:#e8f0ff;
-  background:linear-gradient(180deg,#0b1c4a 0%,#071433 100%);
-  border:2px solid #3d7eff;
-  border-radius:14px;
-  box-shadow:0 0 40px rgba(26,79,214,0.5), inset 0 0 20px rgba(61,126,255,0.1);
+  position:fixed;top:12px;right:12px;bottom:12px;z-index:10001;width:390px;
+  font-family:"Press Start 2P",monospace;font-size:11px;color:#eaf2ff;
+  background:linear-gradient(180deg,#0a1840 0%,#060f28 100%);
+  border:2px solid #3d82ff;
+  border-radius:16px;
+  box-shadow:0 0 50px rgba(26,79,214,0.55), inset 0 0 30px rgba(61,130,255,0.08);
   box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;
   opacity:0;visibility:hidden;transform:translateX(calc(100% + 30px));
   pointer-events:none;transition:all .3s cubic-bezier(0.16,1,0.3,1);
@@ -50,26 +49,26 @@ div.gm4html5_div_class{margin:0;padding:0;border:0}
 
 #jax-head{
   display:flex;align-items:center;justify-content:space-between;
-  padding:18px 18px 14px;
+  padding:18px 18px 15px;
   background:linear-gradient(90deg,#1a4fd6,#0d2e8a);
-  border-bottom:2px solid #3d7eff;
+  border-bottom:2px solid #3d82ff;
   flex-shrink:0;
 }
-#jax-head span{font-size:13px;letter-spacing:1px;text-shadow:0 0 10px rgba(255,255,255,0.5)}
+#jax-head span{font-size:13px;letter-spacing:1px;text-shadow:0 0 12px rgba(255,255,255,0.5)}
 #jax-x{
-  background:rgba;border:2px solid #fff;color:#fff;border-radius:6px;
-  width:32px;height:32px;font-family:"Press Start 2P",monospace;font-size:12px;
-  cursor:pointer;line-height:20px;padding:0;transition:all .15s;
+  background:transparent;border:2px solid #fff;color:#fff;border-radius:8px;
+  width:34px;height:34px;font-family:"Press Start 2P",monospace;font-size:13px;
+  cursor:pointer;line-height:22px;padding:0;transition:all .15s;
 }
-#jax-x:hover{background:#ff3b3b;border-color:#ff3b3b}
+#jax-x:hover{background:#ff3b3b;border-color:#ff3b3b;transform:scale(1.05)}
 
-#jax-body{flex:1;overflow-y:auto;padding:16px 16px 20px;scrollbar-width:none}
+#jax-body{flex:1;overflow-y:auto;padding:16px 16px 22px;scrollbar-width:none}
 #jax-body::-webkit-scrollbar{display:none}
 
 #jax-foot{
   padding:14px 16px;
-  border-top:2px solid rgba(61,126,255,0.4);
-  background:rgba(0,0,0,0.25);
+  border-top:2px solid rgba(61,130,255,0.35);
+  background:rgba(0,0,0,0.3);
   text-align:center;flex-shrink:0
 }
 #jax-foot a{font-size:10px;color:#7eb6ff;text-decoration:none}
@@ -77,118 +76,120 @@ div.gm4html5_div_class{margin:0;padding:0;border:0}
 
 .mod-category{
   margin:0 0 16px;
-  padding:14px 12px 8px;
-  background:rgba(26,79,214,0.15);
-  border:1px solid rgba(61,126,255,0.35);
-  border-radius:10px;
+  padding:15px 13px 10px;
+  background:rgba(26,79,214,0.12);
+  border:1px solid rgba(61,130,255,0.3);
+  border-radius:12px;
 }
 .mod-category>h2{
-  margin:0 0 12px;
+  margin:0 0 13px;
   font-size:10px;
   color:#7eb6ff;
-  letter-spacing:1px;
+  letter-spacing:1.2px;
   text-transform:uppercase;
 }
 
 .mod-toggle{
-  display:flex;align-items:center;gap:10px;
-  margin:0 0 11px;
+  display:flex;align-items:center;gap:11px;
+  margin:0 0 12px;
   font-size:9px;line-height:1.4;cursor:pointer;
   transition:color .15s;
 }
 .mod-toggle:hover{color:#fff}
 .mod-toggle input{
   width:18px;height:18px;flex-shrink:0;
-  accent-color:#3d7eff;
+  accent-color:#3d82ff;
   cursor:pointer;
 }
 
 .sec{
   margin:0 0 16px;
-  padding:14px 12px 10px;
-  background:rgba(26,79,214,0.15);
-  border:1px solid rgba(61,126,255,0.35);
-  border-radius:10px;
+  padding:15px 13px 11px;
+  background:rgba(26,79,214,0.12);
+  border:1px solid rgba(61,130,255,0.3);
+  border-radius:12px;
 }
-.sec label{display:block;margin:0 0 10px;font-size:10px;color:#7eb6ff;letter-spacing:.5px}
+.sec label{display:block;margin:0 0 10px;font-size:10px;color:#7eb6ff;letter-spacing:.6px}
 
-.line{display:flex;gap:6px;align-items:center;margin-bottom:8px}
+.line{display:flex;gap:7px;align-items:center;margin-bottom:9px}
 .line input{
   flex:1;min-width:0;
   font-family:"Press Start 2P",monospace;font-size:11px;color:#fff;
-  background:#0a1a3d;border:2px solid #3d7eff;border-radius:8px;
-  padding:11px 10px;outline:none;
+  background:#08142e;border:2px solid #3d82ff;border-radius:9px;
+  padding:12px 11px;outline:none;
 }
-.line input:focus{border-color:#7eb6ff;box-shadow:0 0 10px rgba(61,126,255,0.4)}
+.line input:focus{border-color:#7eb6ff;box-shadow:0 0 12px rgba(61,130,255,0.45)}
 
 .sq{
-  width:38px;height:38px;flex-shrink:0;
-  font-family:"Press Start 2P",monospace;font-size:14px;color:#fff;
-  background:#1a4fd6;border:2px solid #5b9dff;border-radius:8px;
-  cursor:pointer;padding:0;line-height:22px;transition:all .15s;
+  width:40px;height:40px;flex-shrink:0;
+  font-family:"Press Start 2P",monospace;font-size:15px;color:#fff;
+  background:#1a4fd6;border:2px solid #5ba3ff;border-radius:9px;
+  cursor:pointer;padding:0;line-height:24px;transition:all .15s;
 }
-.sq:hover{background:#3d7eff}
-.sq:active{transform:scale(0.95)}
+.sq:hover{background:#3d82ff}
+.sq:active{transform:scale(0.94)}
 
-.quick{display:flex;gap:6px;margin-top:6px}
+.quick{display:flex;gap:7px;margin-top:7px}
 .quick button,.fullbtn{
   flex:1;
   font-family:"Press Start 2P",monospace;font-size:10px;color:#fff;
   background:linear-gradient(135deg,#1a4fd6,#0d2e8a);
-  border:2px solid #3d7eff;border-radius:8px;
-  padding:12px 4px;cursor:pointer;transition:all .15s;
+  border:2px solid #3d82ff;border-radius:9px;
+  padding:13px 4px;cursor:pointer;transition:all .15s;
 }
-.fullbtn{width:100%;margin-top:6px}
-.quick button:hover,.fullbtn:hover{background:linear-gradient(135deg,#3d7eff,#1a4fd6);box-shadow:0 0 12px rgba(61,126,255,0.5)}
+.fullbtn{width:100%;margin-top:7px}
+.quick button:hover,.fullbtn:hover{
+  background:linear-gradient(135deg,#3d82ff,#1a4fd6);
+  box-shadow:0 0 14px rgba(61,130,255,0.55);
+}
 .quick button:active,.fullbtn:active{transform:scale(0.97)}
 
-.two{display:flex;gap:6px;margin-top:6px}
+.two{display:flex;gap:7px;margin-top:7px}
 .two button{
   flex:1;
   font-family:"Press Start 2P",monospace;font-size:10px;color:#fff;
-  background:#1a4fd6;border:2px solid #3d7eff;border-radius:8px;
-  padding:12px 4px;cursor:pointer;
+  background:#1a4fd6;border:2px solid #3d82ff;border-radius:9px;
+  padding:13px 4px;cursor:pointer;
 }
 
-/* Speed slider styling */
 input[type=range]{
-  -webkit-appearance:none;height:8px;border-radius:4px;
-  background:#0a1a3d;outline:none;
+  -webkit-appearance:none;height:9px;border-radius:5px;
+  background:#08142e;outline:none;
 }
 input[type=range]::-webkit-slider-thumb{
-  -webkit-appearance:none;width:20px;height:20px;border-radius:50%;
-  background:#3d7eff;cursor:pointer;border:2px solid #fff;
-  box-shadow:0 0 8px rgba(61,126,255,0.7);
+  -webkit-appearance:none;width:22px;height:22px;border-radius:50%;
+  background:#3d82ff;cursor:pointer;border:2px solid #fff;
+  box-shadow:0 0 10px rgba(61,130,255,0.8);
 }
 
 #jax-alert,#jax-export{
-  display:none;position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,.7);
+  display:none;position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,.75);
   align-items:center;justify-content:center;
 }
 #jax-alert.show,#jax-export.show{display:flex}
 #jax-alert .box,#jax-export .box{
-  width:min(360px,92vw);
-  background:linear-gradient(180deg,#0b1c4a,#071433);
-  border:2px solid #3d7eff;border-radius:14px;
-  padding:20px;font-family:"Press Start 2P",monospace;color:#fff;text-align:center;
-  box-shadow:0 0 40px rgba(26,79,214,0.6);
+  width:min(370px,92vw);
+  background:linear-gradient(180deg,#0a1840,#060f28);
+  border:2px solid #3d82ff;border-radius:16px;
+  padding:22px;font-family:"Press Start 2P",monospace;color:#fff;text-align:center;
+  box-shadow:0 0 45px rgba(26,79,214,0.65);
 }
-#jax-alert .box p,#jax-export .box p{font-size:9px;line-height:1.7;margin:0 0 16px;color:#cce0ff}
+#jax-alert .box p,#jax-export .box p{font-size:9px;line-height:1.7;margin:0 0 18px;color:#cce0ff}
 #jax-export .box input{
   width:100%;box-sizing:border-box;
   font-family:"Press Start 2P",monospace;font-size:10px;color:#fff;
-  background:#0a1a3d;border:2px solid #3d7eff;border-radius:8px;
-  padding:12px 10px;outline:none;margin:0 0 16px;
+  background:#08142e;border:2px solid #3d82ff;border-radius:9px;
+  padding:13px 11px;outline:none;margin:0 0 18px;
 }
 #jax-alert .actions,#jax-export .actions{display:flex;gap:10px}
 #jax-alert .actions button,#jax-export .actions button{
   flex:1;font-family:"Press Start 2P",monospace;font-size:8px;color:#fff;
-  background:#1a4fd6;border:2px solid #3d7eff;border-radius:8px;
-  padding:12px 6px;cursor:pointer;
+  background:#1a4fd6;border:2px solid #3d82ff;border-radius:9px;
+  padding:13px 6px;cursor:pointer;
 }
 
 @media (max-width:520px){
-  #jax-open{top:8px;right:8px;font-size:9px;padding:10px 12px}
+  #jax-open{top:8px;right:8px;font-size:9px;padding:11px 13px}
   #jax-panel{top:8px;right:8px;bottom:8px;width:calc(100vw - 16px)}
 }
 </style>
@@ -206,7 +207,7 @@ input[type=range]::-webkit-slider-thumb{
 
 <div id="jax-panel">
   <div id="jax-head">
-    <span id="jax-title">UNITYS MOD MENU</span>
+    <span id="jax-title">UNITY MOD MENU</span>
     <button id="jax-x" type="button" tabindex="-1">X</button>
   </div>
   <div id="jax-body">
@@ -216,7 +217,7 @@ input[type=range]::-webkit-slider-thumb{
       <label class="mod-toggle"><input type="checkbox" data-mod="fieldGoalAimbot" tabindex="-1"> Field Goal Aimbot</label>
       <label class="mod-toggle"><input type="checkbox" data-mod="noTackles" tabindex="-1"> No Tackles</label>
       <label class="mod-toggle"><input type="checkbox" data-mod="noInterceptions" tabindex="-1"> No Interceptions</label>
-      <label class="mod-toggle"><input type="checkbox" data-mod="alwaysCatch" tabindex="-1"> Always Catch (Receivers Sprint)</label>
+      <label class="mod-toggle"><input type="checkbox" data-mod="alwaysCatch" tabindex="-1"> Always Catch (Sprint to Ball)</label>
       <label class="mod-toggle"><input type="checkbox" data-mod="unlimitedDowns" tabindex="-1"> Unlimited Downs</label>
       <label class="mod-toggle"><input type="checkbox" data-mod="freezeClock" tabindex="-1"> Freeze Clock</label>
     </div>
@@ -229,10 +230,10 @@ input[type=range]::-webkit-slider-thumb{
       <label class="mod-toggle"><input type="checkbox" data-mod="infiniteStamina" tabindex="-1"> Infinite Stamina</label>
       <label class="mod-toggle"><input type="checkbox" data-mod="autoStiffArm" tabindex="-1"> Auto Stiff Arm</label>
 
-      <label style="display:block;margin:14px 0 6px;font-size:9px;color:#7eb6ff">PLAYER SPEED</label>
-      <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px">
-        <input id="v-speed" type="range" min="1" max="5" step="0.1" value="1" style="flex:1" tabindex="-1">
-        <span id="v-speed-label" style="font-size:11px;min-width:42px;color:#fff">1.0x</span>
+      <label style="display:block;margin:16px 0 7px;font-size:9px;color:#7eb6ff">PLAYER SPEED MULTIPLIER</label>
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:4px">
+        <input id="v-speed" type="range" min="1" max="6" step="0.1" value="1" style="flex:1" tabindex="-1">
+        <span id="v-speed-label" style="font-size:12px;min-width:46px;color:#fff">1.0x</span>
       </div>
     </div>
 
@@ -321,7 +322,7 @@ input[type=range]::-webkit-slider-thumb{
   </div>
 
   <div id="jax-foot">
-    <a href="https://github.com/unity-cpu/retro-bowl-modded" target="_blank" rel="noopener noreferrer" tabindex="-1">VIEW SOURCE</a>
+    <a href="https://github.com/unity-cpu/retro-bowl-modded" target="_blank" rel="noopener noreferrer" tabindex="-1">VIEW SOURCE ON GITHUB</a>
   </div>
 </div>
 
