@@ -189,37 +189,44 @@
 
   function applyAlwaysCatch() {
     if (!gameplayMods.alwaysCatch) return;
+  
     try {
-      if (!window.global || window.global._d01 === undefined) return;
-      var balls = window._si(window.global._d01);
+      if (!window.global || typeof window._si !== "function") return;
+  
+      // Find the ball
       var ball = null;
-      eachList(balls, function (b) {
-        if (!ball && b) ball = b;
-      });
+      if (window.global._d01 !== undefined) {
+        var balls = window._si(window.global._d01);
+        eachList(balls, function (b) {
+          if (!ball && b && typeof b.x === "number") ball = b;
+        });
+      }
+  
       if (!ball) return;
-
-      // Only when ball is loose
-      if (ball._X_ !== undefined && ball._X_ !== null && ball._X_ !== -4) return;
-
+  
       eachFieldPlayer(function (player) {
+        // Only help your own players
         if (!(player._lT === true || player._lT === 1)) return;
-
+  
         var dx = ball.x - player.x;
         var dy = (ball.y || 0) - (player.y || 0);
         var dist = Math.sqrt(dx * dx + dy * dy) || 1;
-
-        var pull = dist < 80 ? 5.5 : (dist < 150 ? 3.8 : 2.6);
+  
+        // Strong pull
+        var pull = dist < 100 ? 6.5 : 4.0;
+  
         player.x += (dx / dist) * pull;
         player.y += (dy / dist) * pull;
-
+  
+        // Big speed boost while chasing the ball
         if (player._7j && typeof window._Yi === "function") {
           try {
-            window._Yi(player._7j, "speed", 15);
-            window._Yi(player._7j, "max_speed", 15);
+            window._Yi(player._7j, "speed", 18);
+            window._Yi(player._7j, "max_speed", 18);
           } catch (e) {}
         }
       });
-    } catch (e) {}
+    } catch (err) {}
   }
 
   function forceClockFrozen(match) {
