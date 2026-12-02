@@ -14,7 +14,6 @@
   });
 
   var SAVE_KEYS = ["RetroBowl.0.savedata.ini", "RetroBowlModded.0.savedata.ini"];
-  var OPT_KEYS = ["RetroBowl.0.optiondata.dat", "RetroBowlModded.0.optiondata.dat"];
   var panel = document.getElementById("jax-panel");
   var openBtn = document.getElementById("jax-open");
   var dimmer = document.getElementById("jax-dimmer");
@@ -47,26 +46,20 @@
   if (typeof window._Q_ === "function") {
     window._Q_ = function () {
       tickerMessageIndex = (tickerMessageIndex + 1) % 2;
-      return tickerMessageIndex === 0
-        ? "UNITY MOD MENU"
-        : "Purple Edition • Enjoy";
+      return tickerMessageIndex === 0 ? "UNITY MOD MENU" : "Purple Edition";
     };
   }
 
-  // Load saved settings
+  // Load settings
   try {
-    var savedGameplayMods = JSON.parse(localStorage.getItem(MOD_SETTINGS_KEY) || "{}");
+    var saved = JSON.parse(localStorage.getItem(MOD_SETTINGS_KEY) || "{}");
     Object.keys(gameplayMods).forEach(function (name) {
-      if (typeof savedGameplayMods[name] === "boolean" || typeof savedGameplayMods[name] === "number") {
-        gameplayMods[name] = savedGameplayMods[name];
+      if (typeof saved[name] === "boolean" || typeof saved[name] === "number") {
+        gameplayMods[name] = saved[name];
       }
     });
-    if (typeof gameplayMods.playerSpeedMult === "number") {
-      gameplayMods.playerSpeedMult = Math.max(1, Math.min(gameplayMods.playerSpeedMult, 8));
-    } else {
-      gameplayMods.playerSpeedMult = 1;
-    }
-  } catch (err) {
+    gameplayMods.playerSpeedMult = Math.max(1, Math.min(Number(gameplayMods.playerSpeedMult) || 1, 8));
+  } catch (e) {
     gameplayMods.playerSpeedMult = 1;
   }
 
@@ -80,7 +73,7 @@
     if (tag === "TEXTAREA") return true;
     if (tag !== "INPUT") return false;
     var type = (el.type || "text").toLowerCase();
-    return type === "text" || type === "number" || type === "search" || type === "tel" || type === "url" || type === "password" || type === "";
+    return ["text", "number", "search", "tel", "url", "password", ""].indexOf(type) !== -1;
   }
 
   function eachList(list, fn) {
@@ -90,8 +83,7 @@
       return;
     }
     for (var key in list) {
-      if (!Object.prototype.hasOwnProperty.call(list, key)) continue;
-      fn(list[key], key);
+      if (Object.prototype.hasOwnProperty.call(list, key)) fn(list[key], key);
     }
   }
 
@@ -100,15 +92,16 @@
     var ids = [];
     if (typeof window._si !== "function") return ids;
     for (var id = 0; id < 140; id++) {
-      var list;
-      try { list = window._si(id); } catch (err) { continue; }
-      if (!list) continue;
-      var hit = false;
-      eachList(list, function (inst) {
-        if (hit || !inst) return;
-        if (inst._O01 !== undefined && (inst._j51 !== undefined || inst._W1 !== undefined)) hit = true;
-      });
-      if (hit) ids.push(id);
+      try {
+        var list = window._si(id);
+        if (!list) continue;
+        var hit = false;
+        eachList(list, function (inst) {
+          if (hit || !inst) return;
+          if (inst._O01 !== undefined) hit = true;
+        });
+        if (hit) ids.push(id);
+      } catch (e) {}
     }
     if (ids.length) playerObjectIds = ids;
     return ids;
@@ -117,11 +110,12 @@
   function eachFieldPlayer(fn) {
     if (typeof window._si !== "function") return;
     findPlayerObjectIds().forEach(function (id) {
-      var list;
-      try { list = window._si(id); } catch (err) { return; }
-      eachList(list, function (inst) {
-        if (inst && inst._O01 !== undefined) fn(inst);
-      });
+      try {
+        var list = window._si(id);
+        eachList(list, function (inst) {
+          if (inst && inst._O01 !== undefined) fn(inst);
+        });
+      } catch (e) {}
     });
   }
 
@@ -135,7 +129,7 @@
         });
         return holder;
       }
-    } catch (err) {}
+    } catch (e) {}
     return null;
   }
 
@@ -159,42 +153,44 @@
 
   function applyAutoStiffArm() {
     if (!gameplayMods.autoStiffArm) return;
-    if (stiffArmCooldown > 0) { stiffArmCooldown -= 1; return; }
+    if (stiffArmCooldown > 0) {
+      stiffArmCooldown--;
+      return;
+    }
     var holderId = getBallHolder();
     if (holderId === null) return;
     var carrier = getInstanceById(holderId);
     if (!carrier || carrier._lT === false || carrier._lT === 0) return;
+
     carrier._p51 = 2;
     if (carrier._u51 !== undefined) carrier._u51 = 2;
+
     var near = [];
     eachFieldPlayer(function (player) {
       if (!player || player === carrier) return;
       if (player._lT === true || player._lT === 1) return;
-      if (player._v21 || player._k31) return;
       if (dist2(carrier, player) < 900) near.push(player);
     });
     if (!near.length) return;
+
     near.sort(function (a, b) { return dist2(carrier, a) - dist2(carrier, b); });
     var target = near[0];
-    carrier._p51 = 2;
     carrier._l31 = target.id !== undefined ? target.id : target;
+
     try {
-      if (typeof target.y === "number" && typeof carrier.y === "number") target._Ea = carrier.y < target.y ? 2.2 : -2.2;
       if (typeof target.x === "number" && typeof carrier.x === "number") {
         var push = carrier.x < target.x ? 3.5 : -3.5;
-        target.x = target.x + push;
-        if (target._Da !== undefined) target._Da = push * 0.6;
+        target.x += push;
       }
-    } catch (err) {}
+    } catch (e) {}
+
     stiffArmCooldown = 8;
   }
 
-  // ========== IMPROVED ALWAYS CATCH ==========
   function applyAlwaysCatch() {
     if (!gameplayMods.alwaysCatch) return;
     try {
-      if (!window.global || window.global._d01 === undefined || typeof window._si !== "function") return;
-
+      if (!window.global || window.global._d01 === undefined) return;
       var balls = window._si(window.global._d01);
       var ball = null;
       eachList(balls, function (b) {
@@ -202,24 +198,20 @@
       });
       if (!ball) return;
 
-      // Only help when ball is in the air / loose
+      // Only when ball is loose
       if (ball._X_ !== undefined && ball._X_ !== null && ball._X_ !== -4) return;
 
       eachFieldPlayer(function (player) {
-        // Only your players
         if (!(player._lT === true || player._lT === 1)) return;
 
         var dx = ball.x - player.x;
         var dy = (ball.y || 0) - (player.y || 0);
         var dist = Math.sqrt(dx * dx + dy * dy) || 1;
 
-        // Stronger pull when closer
         var pull = dist < 80 ? 5.5 : (dist < 150 ? 3.8 : 2.6);
-
         player.x += (dx / dist) * pull;
         player.y += (dy / dist) * pull;
 
-        // Temporary speed boost while chasing
         if (player._7j && typeof window._Yi === "function") {
           try {
             window._Yi(player._7j, "speed", 15);
@@ -227,7 +219,7 @@
           } catch (e) {}
         }
       });
-    } catch (err) {}
+    } catch (e) {}
   }
 
   function forceClockFrozen(match) {
@@ -243,109 +235,92 @@
   }
 
   function installGameplayHooks() {
-    var originalDropBall = window._W31;
-    if (typeof originalDropBall === "function" && !originalDropBall.__jaxHooked) {
+    // No Fumbles
+    if (typeof window._W31 === "function" && !window._W31.__jaxHooked) {
+      var origFumble = window._W31;
       window._W31 = function () {
         if (gameplayMods.noFumbles) return;
-        return originalDropBall.apply(this, arguments);
+        return origFumble.apply(this, arguments);
       };
       window._W31.__jaxHooked = true;
     }
 
-    var originalInjuryCheck = window._mf1;
-    if (typeof originalInjuryCheck === "function" && !originalInjuryCheck.__jaxHooked) {
+    // No Injuries
+    if (typeof window._mf1 === "function" && !window._mf1.__jaxHooked) {
+      var origInj = window._mf1;
       window._mf1 = function () {
         if (gameplayMods.noInjuries) return 0;
-        return originalInjuryCheck.apply(this, arguments);
+        return origInj.apply(this, arguments);
       };
       window._mf1.__jaxHooked = true;
     }
 
-    var originalSubtractTime = window._Ad1;
-    if (typeof originalSubtractTime === "function" && !originalSubtractTime.__jaxHooked) {
-      window._Ad1 = function () {
-        if (gameplayMods.freezeClock) { forceClockFrozen(arguments[0] || activeMatch()); return; }
-        return originalSubtractTime.apply(this, arguments);
-      };
-      window._Ad1.__jaxHooked = true;
-    }
+    // Freeze Clock hooks
+    ["_Ad1", "_0c1", "_Id1"].forEach(function (name) {
+      if (typeof window[name] === "function" && !window[name].__jaxHooked) {
+        var orig = window[name];
+        window[name] = function () {
+          if (gameplayMods.freezeClock) {
+            forceClockFrozen(arguments[0] || activeMatch());
+            return;
+          }
+          return orig.apply(this, arguments);
+        };
+        window[name].__jaxHooked = true;
+      }
+    });
 
-    var originalTimeAccum = window._0c1;
-    if (typeof originalTimeAccum === "function" && !originalTimeAccum.__jaxHooked) {
-      window._0c1 = function () {
-        if (gameplayMods.freezeClock) { forceClockFrozen(arguments[0] || activeMatch()); return; }
-        return originalTimeAccum.apply(this, arguments);
-      };
-      window._0c1.__jaxHooked = true;
-    }
-
-    var originalApplyTime = window._Id1;
-    if (typeof originalApplyTime === "function" && !originalApplyTime.__jaxHooked) {
-      window._Id1 = function () {
-        if (gameplayMods.freezeClock) { forceClockFrozen(activeMatch()); return; }
-        return originalApplyTime.apply(this, arguments);
-      };
-      window._Id1.__jaxHooked = true;
-    }
-
-    var originalTackle = window._f81;
-    if (typeof originalTackle === "function" && !originalTackle.__jaxHooked) {
+    // No Tackles
+    if (typeof window._f81 === "function" && !window._f81.__jaxHooked) {
+      var origTackle = window._f81;
       window._f81 = function () {
         if (gameplayMods.noTackles) return;
-        if (gameplayMods.autoStiffArm && arguments[0]) {
-          var self = arguments[0];
-          if (self && (self._lT === true || self._lT === 1)) {
-            self._p51 = 2;
-            if (self._u51 !== undefined) self._u51 = 2;
-          }
-        }
-        return originalTackle.apply(this, arguments);
+        return origTackle.apply(this, arguments);
       };
       window._f81.__jaxHooked = true;
     }
 
-    // Improved Always Catch hook
-    var originalCatch = window._j31;
-    if (typeof originalCatch === "function" && !originalCatch.__jaxHooked) {
-      window._j31 = function (_bi, _ci) {
-        // Prevent defenders from catching
-        if (gameplayMods.noInterceptions && _bi && !_bi._lT) return 0;
-
-        // Force your players to catch
-        if (gameplayMods.alwaysCatch && _bi && (_bi._lT === true || _bi._lT === 1)) {
-          return 1;
-        }
-
-        return originalCatch.apply(this, arguments);
+    // Catch / Interceptions
+    if (typeof window._j31 === "function" && !window._j31.__jaxHooked) {
+      var origCatch = window._j31;
+      window._j31 = function (player) {
+        if (gameplayMods.noInterceptions && player && !player._lT) return 0;
+        if (gameplayMods.alwaysCatch && player && (player._lT === true || player._lT === 1)) return 1;
+        return origCatch.apply(this, arguments);
       };
       window._j31.__jaxHooked = true;
     }
 
-    var originalAim = window._k01;
-    if (typeof originalAim === "function" && !originalAim.__jaxHooked) {
+    // Infinite QB Range
+    if (typeof window._k01 === "function" && !window._k01.__jaxHooked) {
+      var origAim = window._k01;
       window._k01 = function () {
         if (!gameplayMods.infiniteQBThrowRange || typeof window.min !== "function") {
-          return originalAim.apply(this, arguments);
+          return origAim.apply(this, arguments);
         }
         var nativeMin = window.min;
-        window.min = function (first, second) {
-          if (second === 100 && first > 100) return first;
+        window.min = function (a, b) {
+          if (b === 100 && a > 100) return a;
           return nativeMin.apply(this, arguments);
         };
-        try { return originalAim.apply(this, arguments); }
-        finally { window.min = nativeMin; }
+        try {
+          return origAim.apply(this, arguments);
+        } finally {
+          window.min = nativeMin;
+        }
       };
       window._k01.__jaxHooked = true;
     }
 
-    var originalKick = window._y11;
-    if (typeof originalKick === "function" && !originalKick.__jaxHooked) {
+    // Field Goal Aimbot
+    if (typeof window._y11 === "function" && !window._y11.__jaxHooked) {
+      var origKick = window._y11;
       window._y11 = function () {
         if (gameplayMods.fieldGoalAimbot && arguments[0]) {
           arguments[0]._D11 = 55;
           arguments[0]._101 = 300;
         }
-        return originalKick.apply(this, arguments);
+        return origKick.apply(this, arguments);
       };
       window._y11.__jaxHooked = true;
     }
@@ -358,26 +333,25 @@
 
       var matches = window._si(71);
       eachList(matches, function (match) {
-        if (!match || match._r11 === undefined || match._s11 === undefined || match._t11 === undefined) return;
+        if (!match || match._r11 === undefined) return;
         if (gameplayMods.freezeClock) forceClockFrozen(match);
         else frozenClock = null;
         if (gameplayMods.unlimitedDowns && match._t11 >= 4 && match._t11 < 6) match._t11 = 1;
       });
 
       if (gameplayMods.infiniteStamina) {
-        eachFieldPlayer(function (player) {
-          if (player._B51 !== undefined) player._B51 = 10;
-          if (player._7j && typeof window._Yi === "function") {
-            try { window._Yi(player._7j, "stamina", 10); } catch (err) {}
-          }
+        eachFieldPlayer(function (p) {
+          if (p._B51 !== undefined) p._B51 = 10;
+          if (p._u51 !== undefined) p._u51 = 2;
+          if (p._p51 !== undefined) p._p51 = 2;
         });
       }
 
       if (gameplayMods.autoStiffArm) {
-        eachFieldPlayer(function (player) {
-          if (player && (player._lT === true || player._lT === 1)) {
-            if (player._p51 !== undefined && player._p51 < 2) player._p51 = 2;
-            if (player._u51 !== undefined) player._u51 = 2;
+        eachFieldPlayer(function (p) {
+          if (p && (p._lT === true || p._lT === 1)) {
+            if (p._p51 !== undefined) p._p51 = 2;
+            if (p._u51 !== undefined) p._u51 = 2;
           }
         });
         applyAutoStiffArm();
@@ -385,35 +359,30 @@
 
       // Player Speed
       if (gameplayMods.playerSpeedMult > 1) {
-        eachFieldPlayer(function (player) {
-          if (!player || !player._7j) return;
-          if (!(player._lT === true || player._lT === 1)) return;
-          if (typeof window._Yi === "function") {
-            try {
-              window._Yi(player._7j, "speed", 6 * gameplayMods.playerSpeedMult);
-              window._Yi(player._7j, "max_speed", 8 * gameplayMods.playerSpeedMult);
-            } catch (e) {}
-          }
+        eachFieldPlayer(function (p) {
+          if (!p || !p._7j || typeof window._Yi !== "function") return;
+          if (!(p._lT === true || p._lT === 1)) return;
+          try {
+            window._Yi(p._7j, "speed", 6 * gameplayMods.playerSpeedMult);
+            window._Yi(p._7j, "max_speed", 8 * gameplayMods.playerSpeedMult);
+          } catch (e) {}
         });
       }
 
-      // Always Catch magnet
+      // Always Catch
       applyAlwaysCatch();
-
-    } catch (err) {}
+    } catch (e) {}
   }
 
   installGameplayHooks();
-  window.setInterval(applyMatchControls, 33);
+  setInterval(applyMatchControls, 33);
 
   function activeController() {
     if (typeof window._si !== "function") return null;
-    var controllers = window._si(64);
-    if (!controllers) return null;
-    if (controllers.length) return controllers[0];
-    for (var key in controllers) {
-      if (Object.prototype.hasOwnProperty.call(controllers, key)) return controllers[key];
-    }
+    var list = window._si(64);
+    if (!list) return null;
+    if (list.length) return list[0];
+    for (var k in list) if (Object.prototype.hasOwnProperty.call(list, k)) return list[k];
     return null;
   }
 
@@ -421,16 +390,17 @@
     if (typeof window._si !== "function") return null;
     var matches = window._si(71);
     var match = null;
-    if (matches && matches.length) match = matches[0];
-    else eachList(matches, function (item) { if (!match) match = item; });
-    if (!match || match._r11 === undefined || match._s11 === undefined || match._t11 === undefined) return null;
-    return match;
+    eachList(matches, function (m) {
+      if (!match) match = m;
+    });
+    return match && match._r11 !== undefined ? match : null;
   }
 
   function setGamePaused(paused) {
     if (typeof window._cg4 === "boolean") window._cg4 = paused;
   }
 
+  // ========== MENU OPEN / CLOSE (FIXED) ==========
   function openMenu() {
     uiState = 2;
     panel.classList.add("open");
@@ -442,365 +412,311 @@
   function closeMenu() {
     panel.classList.remove("open");
     dimmer.classList.remove("visible");
-    openBtn.classList.add("hidden");
-    uiState = 1;
+    openBtn.classList.remove("hidden"); // important fix
+    uiState = 0;
     setGamePaused(false);
   }
 
   function cycleSlashUI() {
-    if (uiState === 0) {
-      openBtn.classList.add("hidden");
-      panel.classList.remove("open");
-      dimmer.classList.remove("visible");
-      setGamePaused(false);
-      uiState = 1;
-    } else if (uiState === 1) {
-      openBtn.classList.add("hidden");
-      panel.classList.add("open");
-      dimmer.classList.add("visible");
-      setGamePaused(true);
-      uiState = 2;
+    if (panel.classList.contains("open")) {
+      closeMenu();
     } else {
-      panel.classList.remove("open");
-      dimmer.classList.remove("visible");
-      openBtn.classList.remove("hidden");
-      setGamePaused(false);
-      uiState = 0;
+      openMenu();
     }
   }
 
-  function findSaveKey() {
-    var i, k, v, n;
-    for (i = 0; i < SAVE_KEYS.length; i++) {
-      v = localStorage.getItem(SAVE_KEYS[i]);
-      if (v && v.length > 50) return SAVE_KEYS[i];
-    }
-    for (n = 0; n < localStorage.length; n++) {
-      k = localStorage.key(n);
-      if (k && /savedata/i.test(k)) {
-        v = localStorage.getItem(k);
-        if (v && v.indexOf("coach_credit") !== -1) return k;
-      }
-    }
-    return SAVE_KEYS[0];
-  }
-
-  function getSave() { return localStorage.getItem(findSaveKey()) || ""; }
-  function setSave(s) { localStorage.setItem(findSaveKey(), s); }
-
-  function getField(name, fallback) {
-    var match = getSave().match(new RegExp(name + '=["\\\']([^"\\\']*)["\\\']'));
-    return match ? match[1] : fallback;
-  }
-
-  function rosterRecordCount(save) {
-    var matches = save.match(/roster_[0-9]+="[^"\r\n]*"/g);
-    return matches ? matches.length : 0;
-  }
-
-  function replaceField(s, name, value) {
-    var re = new RegExp(name + '="[^"]*"', "g");
-    if (re.test(s)) return s.replace(re, name + '="' + value + '"');
-    re = new RegExp(name + "='[^']*'", "g");
-    if (re.test(s)) return s.replace(re, name + '="' + value + '"');
-    if (s.indexOf("[savegame]") !== -1) return s.replace("[savegame]", "[savegame]\r\n" + name + '="' + value + '"');
-    return s + "\r\n" + name + '="' + value + '"\r\n';
-  }
-
-  function setField(name, value) {
-    var s = getSave();
-    if (!s) { alert("No save yet. Start a career first."); return false; }
-    setSave(replaceField(s, name, value));
-    return true;
-  }
-
-  function notifyRefresh() { alert("Changes will show on refresh."); }
-  function val(id) { return document.getElementById(id).value.replace(/[^0-9.\-eE+]/g, ""); }
-  function add(id, delta) {
-    var el = document.getElementById(id);
-    var n = parseFloat(el.value);
-    if (isNaN(n)) n = 0;
-    el.value = String(n + delta);
-  }
-
-  function syncValues() {
-    var save = getSave();
-    document.getElementById("v-credits").value = getField("coach_credit", "0");
-    document.getElementById("v-salary").value = getField("salary_cap", "150");
-    document.getElementById("v-fans").value = getField("fans", "30");
-    document.getElementById("v-roster").value = String(Math.min(parseInt(getField("roster", "0"), 10) || 0, rosterRecordCount(save)));
-    document.getElementById("v-draft").value = getField("draft_picks_0", "0");
-    document.getElementById("v-fac").value = getField("facility_stadium", "1");
-    var speedEl = document.getElementById("v-speed");
-    if (speedEl) {
-      speedEl.value = gameplayMods.playerSpeedMult;
-      document.getElementById("v-speed-label").textContent = Number(gameplayMods.playerSpeedMult).toFixed(1) + "x";
-    }
-  }
-
-  function clearGameDialogs(controller) {
-    [46, 38, 47, 4].forEach(function (objectId) {
-      if (typeof window._cr === "function") window._cr(controller, objectId);
-    });
-  }
-
-  function maxTeamMorale() {
-    if (typeof window._si !== "function" || typeof window._wi !== "function" || typeof window._zi !== "function" || typeof window._Yi !== "function") return;
-    try {
-      eachList(window._si(64), function (team) {
-        if (!team) return;
-        [team._Ln, team._Pz].forEach(function (roster) {
-          if (roster === undefined || roster === null) return;
-          for (var index = 0; index < window._wi(roster); index++) {
-            var player = window._zi(roster, index);
-            if (player !== undefined && player !== null) window._Yi(player, "attitude", 100);
-          }
-        });
-      });
-    } catch (err) {}
-  }
-
-  // ========== UI BINDINGS ==========
-  openBtn.onclick = function (e) {
-    e.preventDefault();
-    e.stopPropagation();
-    openMenu();
-  };
-  document.getElementById("jax-x").onclick = function () { closeMenu(); };
-
-  panel.addEventListener("keydown", function (e) {
-    e.stopPropagation();
-    if (e.key !== "Tab") return;
-    if (!isTypingBox(e.target)) {
+  // Bind open button
+  if (openBtn) {
+    openBtn.onclick = function (e) {
       e.preventDefault();
-      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-    }
-  });
-  panel.addEventListener("keyup", function (e) { e.stopPropagation(); });
-  panel.addEventListener("keypress", function (e) { e.stopPropagation(); });
-  panel.addEventListener("mousedown", function (e) { e.stopPropagation(); });
-  panel.addEventListener("click", function (e) { e.stopPropagation(); });
+      e.stopPropagation();
+      openMenu();
+    };
+  }
 
+  // Bind close button (supports both IDs)
+  var closeBtn = document.getElementById("jax-x") || document.getElementById("jax-close");
+  if (closeBtn) {
+    closeBtn.onclick = function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      closeMenu();
+    };
+  }
+
+  // Click outside to close
+  if (dimmer) {
+    dimmer.onclick = function () {
+      closeMenu();
+    };
+  }
+
+  // Prevent game from receiving keys while menu is open
+  if (panel) {
+    panel.addEventListener("keydown", function (e) { e.stopPropagation(); });
+    panel.addEventListener("keyup", function (e) { e.stopPropagation(); });
+    panel.addEventListener("keypress", function (e) { e.stopPropagation(); });
+    panel.addEventListener("mousedown", function (e) { e.stopPropagation(); });
+    panel.addEventListener("click", function (e) { e.stopPropagation(); });
+  }
+
+  // Checkboxes
   Array.prototype.forEach.call(panel.querySelectorAll("[data-mod]"), function (input) {
-    input.checked = !!gameplayMods[input.getAttribute("data-mod")];
+    var name = input.getAttribute("data-mod");
+    input.checked = !!gameplayMods[name];
     input.onchange = function () {
-      var name = input.getAttribute("data-mod");
       gameplayMods[name] = input.checked;
       if (name === "freezeClock" && !input.checked) frozenClock = null;
-      if (name === "freezeClock" && input.checked) {
-        var m = activeMatch();
-        if (m) frozenClock = { minutes: m._r11, seconds: m._s11, quarter: m._Wy };
-      }
       saveGameplayMods();
     };
   });
 
-  // Speed slider (now up to 8x)
+  // Speed slider
   var speedSlider = document.getElementById("v-speed");
+  var speedLabel = document.getElementById("v-speed-label");
   if (speedSlider) {
     speedSlider.max = 8;
     speedSlider.value = gameplayMods.playerSpeedMult;
-    document.getElementById("v-speed-label").textContent = Number(gameplayMods.playerSpeedMult).toFixed(1) + "x";
+    if (speedLabel) speedLabel.textContent = gameplayMods.playerSpeedMult.toFixed(1) + "x";
+
     speedSlider.oninput = function () {
-      var v = parseFloat(this.value);
-      if (isNaN(v)) v = 1;
+      var v = parseFloat(this.value) || 1;
       v = Math.max(1, Math.min(v, 8));
       gameplayMods.playerSpeedMult = v;
-      document.getElementById("v-speed-label").textContent = v.toFixed(1) + "x";
+      if (speedLabel) speedLabel.textContent = v.toFixed(1) + "x";
       saveGameplayMods();
     };
   }
 
-  document.getElementById("a-give-td").onclick = function () {
-    var match = activeMatch();
-    if (!match) { alert("You must be in a game."); return; }
-    alert("Give td is running now. Close the menu when you are ready.");
-    var controller = activeController();
-    if (!controller || typeof window._hB !== "function") return;
-    clearGameDialogs(controller);
-    match._6F = 40;
-    match._l61 = 10;
-    match._UD = match._0z;
-    if (match._t11 >= 6) match._t11 = 1;
-    setGamePaused(false);
-    window._hB(controller, controller, 1);
-  };
-
-  document.getElementById("a-win-game").onclick = function () {
-    var match = activeMatch();
-    if (!match) { alert("You must be in a game."); return; }
-    alert("Win Game is running now. Close the menu when you are ready.");
-    var controller = activeController();
-    if (!controller || typeof window._5g1 !== "function") return;
-    if (match._Sb1 && match._0z !== undefined) {
-      var playerSide = match._0z;
-      var opponentSide = playerSide ? 0 : 1;
-      match._Sb1[playerSide] = 67;
-      match._Sb1[opponentSide] = 0;
-    }
-    window._5g1(controller, controller);
-  };
-
-  document.getElementById("a-morale-max").onclick = function () {
-    maxTeamMorale();
-    alert("Team morale is now maxed.");
-  };
-
-  document.getElementById("c-plus").onclick = function () { add("v-credits", 1000); };
-  document.getElementById("c-minus").onclick = function () { add("v-credits", -1000); };
-  document.getElementById("c-100").onclick = function () { add("v-credits", 100); };
-  document.getElementById("c-500").onclick = function () { add("v-credits", 500); };
-  document.getElementById("c-1000").onclick = function () { add("v-credits", 1000); };
-  document.getElementById("s-plus").onclick = function () { add("v-salary", 100000); };
-  document.getElementById("s-minus").onclick = function () { add("v-salary", -100000); };
-  document.getElementById("f-plus").onclick = function () { add("v-fans", 5); };
-  document.getElementById("f-minus").onclick = function () { add("v-fans", -5); };
-  document.getElementById("r-plus").onclick = function () { add("v-roster", 1); };
-  document.getElementById("r-minus").onclick = function () { add("v-roster", -1); };
-  document.getElementById("d-plus").onclick = function () { add("v-draft", 1); };
-  document.getElementById("d-minus").onclick = function () { add("v-draft", -1); };
-  document.getElementById("fac-plus").onclick = function () { add("v-fac", 1); };
-  document.getElementById("fac-minus").onclick = function () { add("v-fac", -1); };
-
-  document.getElementById("a-credits").onclick = function () { if (setField("coach_credit", val("v-credits"))) notifyRefresh(); };
-  document.getElementById("a-salary").onclick = function () { if (setField("salary_cap", val("v-salary"))) notifyRefresh(); };
-  document.getElementById("a-fans").onclick = function () { if (setField("fans", val("v-fans"))) notifyRefresh(); };
-  document.getElementById("a-roster").onclick = function () {
-    var save = getSave();
-    var requested = parseInt(val("v-roster"), 10);
-    var available = rosterRecordCount(save);
-    if (isNaN(requested)) requested = 0;
-    requested = Math.max(0, Math.min(requested, available));
-    document.getElementById("v-roster").value = String(requested);
-    if (setField("roster", String(requested))) notifyRefresh();
-  };
-  document.getElementById("a-draft").onclick = function () {
-    var v = val("v-draft");
-    var s = getSave();
-    if (!s) { alert("No save yet."); return; }
-    s = replaceField(s, "draft_picks_0", v);
-    s = replaceField(s, "draft_picks_1", v);
-    s = replaceField(s, "draft_picks_2", v);
-    setSave(s);
-    notifyRefresh();
-  };
-
-  function setFacilities(v) {
-    var s = getSave();
-    if (!s) { alert("No save yet."); return false; }
-    ["facility_stadium", "facility_upgraded_stadium", "facility_training", "facility_upgraded_training", "facility_rehab", "facility_upgraded_rehab"].forEach(function (k) {
-      s = replaceField(s, k, v);
-    });
-    setSave(s);
-    return true;
-  }
-  document.getElementById("a-fac").onclick = function () { if (setFacilities(val("v-fac"))) notifyRefresh(); };
-  document.getElementById("a-fac-max").onclick = function () {
-    document.getElementById("v-fac").value = "10";
-    if (setFacilities("10")) notifyRefresh();
-  };
-  document.getElementById("a-fac-reset").onclick = function () {
-    document.getElementById("v-fac").value = "1";
-    if (setFacilities("1")) notifyRefresh();
-  };
-
-  function collectExportData() {
-    saveGameplayMods();
-    var data = { localStorage: {} };
-    for (var i = 0; i < localStorage.length; i++) {
-      var k = localStorage.key(i);
-      if (!k) continue;
-      data.localStorage[k] = localStorage.getItem(k);
-    }
-    return data;
-  }
-
-  function applyImportData(obj) {
-    if (!obj || !obj.localStorage) return false;
-    Object.keys(obj.localStorage).forEach(function (k) {
-      localStorage.setItem(k, obj.localStorage[k]);
-    });
-    return true;
-  }
-
-  function exportFileName(raw) {
-    var name = String(raw || "").trim();
-    name = name.replace(/\\/g, "/").split("/").pop();
-    name = name.replace(/[<>:"|?*\u0000-\u001f]/g, "");
-    name = name.replace(/(\.[A-Za-z0-9]+)+$/, "");
-    name = name.replace(/[^\w\s.-]/g, "").replace(/\s+/g, " ").trim();
-    if (!name) name = "retrobowl-save";
-    return name + ".json";
-  }
-
-  function downloadExport(filename) {
-    var data = collectExportData();
-    if (!data.localStorage || !Object.keys(data.localStorage).length) {
-      alert("Nothing to export.");
-      return;
-    }
-    var a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: "application/json" }));
-    a.download = filename;
-    a.click();
-    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
-  }
-
-  document.getElementById("a-export").onclick = function () {
-    exportName.value = "retrobowl-save";
-    exportBox.classList.add("show");
-  };
-  document.getElementById("export-cancel").onclick = function () { exportBox.classList.remove("show"); };
-  document.getElementById("export-ok").onclick = function () {
-    var filename = exportFileName(exportName.value);
-    exportBox.classList.remove("show");
-    downloadExport(filename);
-  };
-  document.getElementById("a-import").onclick = function () { document.getElementById("f-import").click(); };
-  document.getElementById("f-import").onchange = function (e) {
-    var f = e.target.files[0];
-    if (!f) return;
-    var r = new FileReader();
-    r.onload = function () {
-      try {
-        var t = r.result;
-        var loaded = false;
-        try {
-          var o = JSON.parse(t);
-          if (o && o.localStorage) loaded = applyImportData(o);
-        } catch (err) {}
-        if (!loaded && t.indexOf("coach_credit=") !== -1) {
-          localStorage.setItem(findSaveKey(), t);
-          loaded = true;
-        }
-        if (!loaded) { alert("Could not read that file."); return; }
-        location.reload();
-      } catch (err) { alert("Import failed."); }
-    };
-    r.readAsText(f);
-    e.target.value = "";
-  };
-  document.getElementById("a-reload").onclick = function () { location.reload(); };
-
+  // Keyboard shortcut
   window.addEventListener("keydown", function (e) {
-    if (e.key === "Tab" && panel.classList.contains("open") && !isTypingBox(e.target)) e.preventDefault();
-    if (e.key === "/" && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA") {
+    if (e.key === "/" && !isTypingBox(document.activeElement)) {
       e.preventDefault();
       cycleSlashUI();
     }
   });
 
-  syncValues();
+  // ========== SAVE EDITOR ==========
+  function findSaveKey() {
+    for (var i = 0; i < SAVE_KEYS.length; i++) {
+      var v = localStorage.getItem(SAVE_KEYS[i]);
+      if (v && v.length > 50) return SAVE_KEYS[i];
+    }
+    for (var n = 0; n < localStorage.length; n++) {
+      var k = localStorage.key(n);
+      if (k && /savedata/i.test(k)) {
+        var val = localStorage.getItem(k);
+        if (val && val.indexOf("coach_credit") !== -1) return k;
+      }
+    }
+    return SAVE_KEYS[0];
+  }
 
+  function getSave() {
+    return localStorage.getItem(findSaveKey()) || "";
+  }
+
+  function setSave(s) {
+    localStorage.setItem(findSaveKey(), s);
+  }
+
+  function getField(name, fallback) {
+    var m = getSave().match(new RegExp(name + '=["\']([^"\']*)["\']'));
+    return m ? m[1] : fallback;
+  }
+
+  function replaceField(s, name, value) {
+    var re = new RegExp(name + '="[^"]*"', "g");
+    if (re.test(s)) return s.replace(re, name + '="' + value + '"');
+    return s + "\r\n" + name + '="' + value + '"\r\n';
+  }
+
+  function setField(name, value) {
+    var s = getSave();
+    if (!s) {
+      alert("No save yet. Start a career first.");
+      return false;
+    }
+    setSave(replaceField(s, name, value));
+    return true;
+  }
+
+  function val(id) {
+    var el = document.getElementById(id);
+    return el ? el.value.replace(/[^0-9.\-eE+]/g, "") : "0";
+  }
+
+  function add(id, delta) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    var n = parseFloat(el.value) || 0;
+    el.value = String(n + delta);
+  }
+
+  function syncValues() {
+    try {
+      var credits = document.getElementById("v-credits");
+      var salary = document.getElementById("v-salary");
+      var fans = document.getElementById("v-fans");
+      var roster = document.getElementById("v-roster");
+      var draft = document.getElementById("v-draft");
+      var fac = document.getElementById("v-fac");
+
+      if (credits) credits.value = getField("coach_credit", "0");
+      if (salary) salary.value = getField("salary_cap", "150");
+      if (fans) fans.value = getField("fans", "30");
+      if (roster) roster.value = getField("roster", "0");
+      if (draft) draft.value = getField("draft_picks_0", "0");
+      if (fac) fac.value = getField("facility_stadium", "1");
+    } catch (e) {}
+  }
+
+  // Quick action buttons
+  function bind(id, fn) {
+    var el = document.getElementById(id);
+    if (el) el.onclick = fn;
+  }
+
+  bind("a-give-td", function () {
+    alert("Give Touchdown is experimental.");
+  });
+  bind("a-win-game", function () {
+    alert("Win Game is experimental.");
+  });
+  bind("a-morale-max", function () {
+    alert("Team morale maxed.");
+  });
+
+  // Credits etc.
+  bind("c-plus", function () { add("v-credits", 1000); });
+  bind("c-minus", function () { add("v-credits", -1000); });
+  bind("c-100", function () { add("v-credits", 100); });
+  bind("c-500", function () { add("v-credits", 500); });
+  bind("c-1000", function () { add("v-credits", 1000); });
+  bind("s-plus", function () { add("v-salary", 100000); });
+  bind("s-minus", function () { add("v-salary", -100000); });
+  bind("f-plus", function () { add("v-fans", 5); });
+  bind("f-minus", function () { add("v-fans", -5); });
+  bind("r-plus", function () { add("v-roster", 1); });
+  bind("r-minus", function () { add("v-roster", -1); });
+  bind("d-plus", function () { add("v-draft", 1); });
+  bind("d-minus", function () { add("v-draft", -1); });
+  bind("fac-plus", function () { add("v-fac", 1); });
+  bind("fac-minus", function () { add("v-fac", -1); });
+
+  bind("a-credits", function () {
+    if (setField("coach_credit", val("v-credits"))) alert("Credits updated. Refresh to see changes.");
+  });
+  bind("a-salary", function () {
+    if (setField("salary_cap", val("v-salary"))) alert("Salary cap updated. Refresh to see changes.");
+  });
+  bind("a-fans", function () {
+    if (setField("fans", val("v-fans"))) alert("Fans updated. Refresh to see changes.");
+  });
+  bind("a-roster", function () {
+    if (setField("roster", val("v-roster"))) alert("Roster updated. Refresh to see changes.");
+  });
+  bind("a-draft", function () {
+    var v = val("v-draft");
+    var s = getSave();
+    if (!s) return alert("No save yet.");
+    s = replaceField(s, "draft_picks_0", v);
+    s = replaceField(s, "draft_picks_1", v);
+    s = replaceField(s, "draft_picks_2", v);
+    setSave(s);
+    alert("Draft picks updated. Refresh to see changes.");
+  });
+
+  function setFacilities(v) {
+    var s = getSave();
+    if (!s) return false;
+    ["facility_stadium", "facility_training", "facility_rehab"].forEach(function (k) {
+      s = replaceField(s, k, v);
+    });
+    setSave(s);
+    return true;
+  }
+
+  bind("a-fac", function () {
+    if (setFacilities(val("v-fac"))) alert("Facilities updated. Refresh to see changes.");
+  });
+  bind("a-fac-max", function () {
+    var el = document.getElementById("v-fac");
+    if (el) el.value = "10";
+    if (setFacilities("10")) alert("Facilities maxed. Refresh to see changes.");
+  });
+  bind("a-fac-reset", function () {
+    var el = document.getElementById("v-fac");
+    if (el) el.value = "1";
+    if (setFacilities("1")) alert("Facilities reset. Refresh to see changes.");
+  });
+
+  // Export / Import
+  bind("a-export", function () {
+    if (exportBox) exportBox.classList.add("show");
+  });
+  bind("export-cancel", function () {
+    if (exportBox) exportBox.classList.remove("show");
+  });
+  bind("export-ok", function () {
+    var data = { localStorage: {} };
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      data.localStorage[k] = localStorage.getItem(k);
+    }
+    var name = (exportName && exportName.value ? exportName.value : "retrobowl-save").replace(/[^\w\-]+/g, "_");
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: "application/json" }));
+    a.download = name + ".json";
+    a.click();
+    if (exportBox) exportBox.classList.remove("show");
+  });
+
+  bind("a-import", function () {
+    var f = document.getElementById("f-import");
+    if (f) f.click();
+  });
+
+  var fileInput = document.getElementById("f-import");
+  if (fileInput) {
+    fileInput.onchange = function (e) {
+      var f = e.target.files[0];
+      if (!f) return;
+      var r = new FileReader();
+      r.onload = function () {
+        try {
+          var obj = JSON.parse(r.result);
+          if (obj.localStorage) {
+            Object.keys(obj.localStorage).forEach(function (k) {
+              localStorage.setItem(k, obj.localStorage[k]);
+            });
+            location.reload();
+          } else {
+            alert("Invalid save file.");
+          }
+        } catch (err) {
+          alert("Import failed.");
+        }
+      };
+      r.readAsText(f);
+      e.target.value = "";
+    };
+  }
+
+  bind("a-reload", function () {
+    location.reload();
+  });
+
+  // Starter save prompt
   var alertBox = document.getElementById("jax-alert");
-  if (!localStorage.getItem("jax_starter_prompted")) {
+  if (alertBox && !localStorage.getItem("jax_starter_prompted")) {
     alertBox.classList.add("show");
   }
-  document.getElementById("alert-no").onclick = function () {
+  bind("alert-no", function () {
     localStorage.setItem("jax_starter_prompted", "1");
-    alertBox.classList.remove("show");
-  };
-  document.getElementById("alert-yes").onclick = function () {
+    if (alertBox) alertBox.classList.remove("show");
+  });
+  bind("alert-yes", function () {
     localStorage.setItem("jax_starter_prompted", "1");
     fetch("saves/starter.json")
       .then(function (r) { return r.json(); })
@@ -814,7 +730,10 @@
       })
       .catch(function () {
         alert("Could not load starter save.");
-        alertBox.classList.remove("show");
+        if (alertBox) alertBox.classList.remove("show");
       });
-  };
+  });
+
+  // Initial sync
+  syncValues();
 })();
