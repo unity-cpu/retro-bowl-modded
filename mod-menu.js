@@ -237,40 +237,68 @@
     } catch (e) {}
   }
 
-  function applyAlwaysCatch() {
-    if (!gameplayMods.alwaysCatch) return;
-    try {
-      if (!window.global || window.global._d01 === undefined) return;
+function applyAlwaysCatch() {
+  if (!gameplayMods.alwaysCatch) return;
+
+  try {
+    if (!window.global || typeof window._si !== "function") return;
+
+    // Try to find the ball
+    var ball = null;
+    if (window.global._d01 !== undefined) {
       var balls = window._si(window.global._d01);
-      var ball = null;
       eachList(balls, function (b) {
-        if (!ball && b) ball = b;
+        if (!ball && b && b.x !== undefined) ball = b;
       });
-      if (!ball) return;
+    }
 
-      // Only when ball is in the air
-      if (ball._X_ !== undefined && ball._X_ !== null && ball._X_ !== -4) return;
+    // Fallback: search common object IDs for a ball-like object
+    if (!ball) {
+      for (var id = 1; id < 50; id++) {
+        var list = window._si(id);
+        eachList(list, function (obj) {
+          if (ball) return;
+          if (obj && obj.x !== undefined && obj.y !== undefined && 
+              (obj._X_ === -4 || obj._X_ === undefined || obj.sprite_index !== undefined)) {
+            // rough ball detection
+            if (Math.abs(obj.x) < 2000 && Math.abs(obj.y) < 2000) {
+              ball = obj;
+            }
+          }
+        });
+        if (ball) break;
+      }
+    }
 
-      eachFieldPlayer(function (player) {
-        if (!(player._lT === true || player._lT === 1)) return;
+    if (!ball) return;
 
-        // Boost speed toward ball
-        if (player._7j && typeof window._Yi === "function") {
-          window._Yi(player._7j, "speed", 16);
-          window._Yi(player._7j, "max_speed", 16);
-        }
+    // Only act when the ball is in the air / loose
+    if (ball._X_ !== undefined && ball._X_ !== null && ball._X_ !== -4 && ball._X_ !== 0) {
+      // still allow mild help
+    }
 
-        var dx = ball.x - player.x;
-        var dy = (ball.y || 0) - (player.y || 0);
-        var dist = Math.sqrt(dx * dx + dy * dy) || 1;
+    eachFieldPlayer(function (player) {
+      // Only help offensive players
+      if (!(player._lT === true || player._lT === 1)) return;
 
-        // Pull receivers toward the ball
-        player.x += (dx / dist) * 4.2;
-        player.y += (dy / dist) * 4.2;
-      });
-    } catch (e) {}
-  }
+      var dx = ball.x - player.x;
+      var dy = (ball.y || 0) - (player.y || 0);
+      var dist = Math.sqrt(dx * dx + dy * dy) || 1;
 
+      // Stronger pull when close, lighter when far
+      var pull = dist < 80 ? 5.5 : (dist < 160 ? 3.8 : 2.4);
+
+      player.x += (dx / dist) * pull;
+      player.y += (dy / dist) * pull;
+
+      // Temporary speed boost
+      if (player._7j && typeof window._Yi === "function") {
+        window._Yi(player._7j, "speed", 15);
+        window._Yi(player._7j, "max_speed", 15);
+      }
+    });
+  } catch (err) {}
+}
   function applyAutoStiffArm() {
     if (!gameplayMods.autoStiffArm) return;
     if (stiffArmCooldown > 0) {
