@@ -204,6 +204,13 @@
   
       if (!ball) return;
   
+      // Only activate when the ball is in the air (not held by anyone)
+      // When someone is holding the ball, ball._X_ is a player id
+      // When the ball is loose/in the air, ball._X_ is usually -4 or null
+      if (ball._X_ !== undefined && ball._X_ !== null && ball._X_ !== -4) {
+        return; // someone is holding the ball → do nothing
+      }
+  
       eachFieldPlayer(function (player) {
         // Only help your own players
         if (!(player._lT === true || player._lT === 1)) return;
@@ -212,13 +219,13 @@
         var dy = (ball.y || 0) - (player.y || 0);
         var dist = Math.sqrt(dx * dx + dy * dy) || 1;
   
-        // Strong pull
+        // Stronger pull when closer
         var pull = dist < 100 ? 6.5 : 4.0;
   
         player.x += (dx / dist) * pull;
         player.y += (dy / dist) * pull;
   
-        // Big speed boost while chasing the ball
+        // Speed boost while chasing
         if (player._7j && typeof window._Yi === "function") {
           try {
             window._Yi(player._7j, "speed", 18);
