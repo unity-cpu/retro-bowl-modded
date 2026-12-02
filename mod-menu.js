@@ -15,7 +15,6 @@
   });
 
   var SAVE_KEYS = ["RetroBowl.0.savedata.ini", "RetroBowlModded.0.savedata.ini"];
-  var OPT_KEYS = ["RetroBowl.0.optiondata.dat", "RetroBowlModded.0.optiondata.dat"];
   var panel = document.getElementById("jax-panel");
   var openBtn = document.getElementById("jax-open");
   var dimmer = document.getElementById("jax-dimmer");
@@ -41,17 +40,13 @@
 
   var frozenClock = null;
   var tickerMessageIndex = 0;
-  var playerObjectIds = null;
   var stiffArmCooldown = 0;
-  var uiState = 0;
 
-  // Custom ticker text
+  // Ticker text
   if (typeof window._Q_ === "function") {
     window._Q_ = function () {
       tickerMessageIndex = (tickerMessageIndex + 1) % 2;
-      return tickerMessageIndex === 0
-        ? "UNITY MOD MENU"
-        : "Purple Edition • Enjoy the cheats";
+      return tickerMessageIndex === 0 ? "UNITY MOD MENU" : "Purple Edition";
     };
   }
 
@@ -63,10 +58,7 @@
         gameplayMods[key] = saved[key];
       }
     });
-    if (typeof gameplayMods.playerSpeedMult !== "number") {
-      gameplayMods.playerSpeedMult = 1;
-    }
-    gameplayMods.playerSpeedMult = Math.max(1, Math.min(gameplayMods.playerSpeedMult, 8));
+    gameplayMods.playerSpeedMult = Math.max(1, Math.min(Number(gameplayMods.playerSpeedMult) || 1, 8));
   } catch (e) {
     gameplayMods.playerSpeedMult = 1;
   }
@@ -77,13 +69,12 @@
     } catch (e) {}
   }
 
-  // ========== UI CONTROLS ==========
+  // ========== UI ==========
   function openPanel() {
     panel.classList.add("open");
     dimmer.classList.add("visible");
     openBtn.classList.add("hidden");
   }
-
   function closePanel() {
     panel.classList.remove("open");
     dimmer.classList.remove("visible");
@@ -94,7 +85,7 @@
   document.getElementById("jax-close").onclick = closePanel;
   dimmer.onclick = closePanel;
 
-  // Toggle checkboxes
+  // Checkboxes
   document.querySelectorAll("[data-mod]").forEach(function (el) {
     var mod = el.getAttribute("data-mod");
     el.checked = !!gameplayMods[mod];
@@ -110,7 +101,7 @@
   if (speedSlider) {
     speedSlider.max = 8;
     speedSlider.value = gameplayMods.playerSpeedMult;
-    speedLabel.textContent = Number(gameplayMods.playerSpeedMult).toFixed(1) + "x";
+    speedLabel.textContent = gameplayMods.playerSpeedMult.toFixed(1) + "x";
 
     speedSlider.oninput = function () {
       var v = parseFloat(this.value) || 1;
@@ -121,12 +112,11 @@
     };
   }
 
-  // Keyboard shortcut
+  // Keybind
   window.addEventListener("keydown", function (e) {
-    if (e.key === "/" && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA") {
+    if (e.key === "/" && !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) {
       e.preventDefault();
-      if (panel.classList.contains("open")) closePanel();
-      else openPanel();
+      panel.classList.contains("open") ? closePanel() : openPanel();
     }
   });
 
@@ -136,7 +126,7 @@
     if (list._l !== undefined) {
       for (var i = 0; i < list._l; i++) {
         var item = list._a ? list._a[i] : list[i];
-        if (item) fn(item, i);
+        if (item) fn(item);
       }
     } else if (Array.isArray(list)) {
       list.forEach(fn);
@@ -144,188 +134,140 @@
   }
 
   function eachFieldPlayer(fn) {
-    if (!window.global || !window._si) return;
+    if (!window._si) return;
     try {
-      // Common player object ranges in Retro Bowl
-      for (var id = 140; id < 180; id++) {
+      for (var id = 140; id < 190; id++) {
         var list = window._si(id);
         eachList(list, function (p) {
-          if (p && (p._lT === true || p._lT === 1 || p.x !== undefined)) {
-            fn(p);
-          }
+          if (p && p.x !== undefined) fn(p);
         });
       }
     } catch (e) {}
   }
 
-  // ========== GAMEPLAY HOOKS ==========
+  // ========== HOOKS ==========
   function installGameplayHooks() {
     // No Fumbles
     if (typeof window._W31 === "function") {
-      var origFumble = window._W31;
+      var originalFumble = window._W31;
       window._W31 = function () {
-        if (gameplayMods.noFumbles) return false;
-        return origFumble.apply(this, arguments);
+        if (gameplayMods.noFumbles) return 0;
+        return originalFumble.apply(this, arguments);
       };
     }
 
-    // No Injuries / other common hooks can be expanded here
-    // (many are applied in the interval below)
-
     // Main loop
     setInterval(function () {
-      applyMatchControls();
-      applyAlwaysCatch();
-      applyAutoStiffArm();
-      applyPlayerSpeed();
+      try {
+        applyMatchControls();
+        applyPlayerSpeed();
+        applyAlwaysCatch();
+        applyAutoStiffArm();
+      } catch (e) {}
     }, 33);
   }
 
   function applyMatchControls() {
-    try {
-      if (!window.global) return;
+    if (!window.global) return;
 
-      // Freeze clock
-      if (gameplayMods.freezeClock) {
-        if (frozenClock === null && window.global._p01 !== undefined) {
-          frozenClock = window.global._p01;
-        }
-        if (frozenClock !== null) {
-          window.global._p01 = frozenClock;
-        }
-      } else {
-        frozenClock = null;
+    // Freeze Clock
+    if (gameplayMods.freezeClock) {
+      if (frozenClock === null && window.global._p01 !== undefined) {
+        frozenClock = window.global._p01;
       }
+      if (frozenClock !== null) window.global._p01 = frozenClock;
+    } else {
+      frozenClock = null;
+    }
 
-      // Unlimited downs
-      if (gameplayMods.unlimitedDowns && window.global._k01 !== undefined) {
-        window.global._k01 = 1;
-      }
+    // Unlimited Downs
+    if (gameplayMods.unlimitedDowns && window.global._k01 !== undefined) {
+      window.global._k01 = 1;
+    }
 
-      // Infinite stamina + no fatigue style effects
-      if (gameplayMods.infiniteStamina) {
-        eachFieldPlayer(function (p) {
-          if (p._u51 !== undefined) p._u51 = 2;
-          if (p._p51 !== undefined) p._p51 = 2;
-        });
-      }
-    } catch (e) {}
+    // Infinite Stamina
+    if (gameplayMods.infiniteStamina) {
+      eachFieldPlayer(function (p) {
+        if (p._u51 !== undefined) p._u51 = 2;
+        if (p._p51 !== undefined) p._p51 = 2;
+      });
+    }
   }
 
   function applyPlayerSpeed() {
     if (gameplayMods.playerSpeedMult <= 1) return;
+
+    eachFieldPlayer(function (player) {
+      if (!player._7j || typeof window._Yi !== "function") return;
+      if (!(player._lT === true || player._lT === 1)) return;
+
+      var mult = gameplayMods.playerSpeedMult;
+      window._Yi(player._7j, "speed", 6 * mult);
+      window._Yi(player._7j, "max_speed", 8 * mult);
+    });
+  }
+
+  function applyAlwaysCatch() {
+    if (!gameplayMods.alwaysCatch) return;
+    if (!window.global || typeof window._si !== "function") return;
+
     try {
+      var ball = null;
+
+      // Try common ball object
+      if (window.global._d01 !== undefined) {
+        var balls = window._si(window.global._d01);
+        eachList(balls, function (b) {
+          if (!ball && b && b.x !== undefined) ball = b;
+        });
+      }
+
+      if (!ball) return;
+
       eachFieldPlayer(function (player) {
-        if (!player || !player._7j) return;
+        // Only offensive players
         if (!(player._lT === true || player._lT === 1)) return;
 
-        if (player._jaxBaseSpeed === undefined && typeof window._Yi === "function") {
-          // store base once
-          try {
-            // fallback values
-            player._jaxBaseSpeed = 6;
-            player._jaxBaseMax = 8;
-          } catch (e) {}
-        }
+        var dx = ball.x - player.x;
+        var dy = (ball.y || 0) - (player.y || 0);
+        var dist = Math.sqrt(dx * dx + dy * dy) || 1;
 
-        if (typeof window._Yi === "function") {
-          var mult = gameplayMods.playerSpeedMult;
-          window._Yi(player._7j, "speed", (player._jaxBaseSpeed || 6) * mult);
-          window._Yi(player._7j, "max_speed", (player._jaxBaseMax || 8) * mult);
+        // Pull strength
+        var pull = dist < 90 ? 5.8 : 3.6;
+
+        player.x += (dx / dist) * pull;
+        player.y += (dy / dist) * pull;
+
+        // Speed boost while chasing
+        if (player._7j && typeof window._Yi === "function") {
+          window._Yi(player._7j, "speed", 16);
+          window._Yi(player._7j, "max_speed", 16);
         }
       });
     } catch (e) {}
   }
 
-function applyAlwaysCatch() {
-  if (!gameplayMods.alwaysCatch) return;
-
-  try {
-    if (!window.global || typeof window._si !== "function") return;
-
-    // Try to find the ball
-    var ball = null;
-    if (window.global._d01 !== undefined) {
-      var balls = window._si(window.global._d01);
-      eachList(balls, function (b) {
-        if (!ball && b && b.x !== undefined) ball = b;
-      });
-    }
-
-    // Fallback: search common object IDs for a ball-like object
-    if (!ball) {
-      for (var id = 1; id < 50; id++) {
-        var list = window._si(id);
-        eachList(list, function (obj) {
-          if (ball) return;
-          if (obj && obj.x !== undefined && obj.y !== undefined && 
-              (obj._X_ === -4 || obj._X_ === undefined || obj.sprite_index !== undefined)) {
-            // rough ball detection
-            if (Math.abs(obj.x) < 2000 && Math.abs(obj.y) < 2000) {
-              ball = obj;
-            }
-          }
-        });
-        if (ball) break;
-      }
-    }
-
-    if (!ball) return;
-
-    // Only act when the ball is in the air / loose
-    if (ball._X_ !== undefined && ball._X_ !== null && ball._X_ !== -4 && ball._X_ !== 0) {
-      // still allow mild help
-    }
-
-    eachFieldPlayer(function (player) {
-      // Only help offensive players
-      if (!(player._lT === true || player._lT === 1)) return;
-
-      var dx = ball.x - player.x;
-      var dy = (ball.y || 0) - (player.y || 0);
-      var dist = Math.sqrt(dx * dx + dy * dy) || 1;
-
-      // Stronger pull when close, lighter when far
-      var pull = dist < 80 ? 5.5 : (dist < 160 ? 3.8 : 2.4);
-
-      player.x += (dx / dist) * pull;
-      player.y += (dy / dist) * pull;
-
-      // Temporary speed boost
-      if (player._7j && typeof window._Yi === "function") {
-        window._Yi(player._7j, "speed", 15);
-        window._Yi(player._7j, "max_speed", 15);
-      }
-    });
-  } catch (err) {}
-}
   function applyAutoStiffArm() {
     if (!gameplayMods.autoStiffArm) return;
     if (stiffArmCooldown > 0) {
       stiffArmCooldown--;
       return;
     }
-    try {
-      eachFieldPlayer(function (player) {
-        if (!(player._lT === true || player._lT === 1)) return;
-        // Simple auto stiff-arm trigger
+    eachFieldPlayer(function (player) {
+      if (player._lT === true || player._lT === 1) {
         if (player._u51 !== undefined) player._u51 = 2;
-      });
-      stiffArmCooldown = 12;
-    } catch (e) {}
+      }
+    });
+    stiffArmCooldown = 15;
   }
 
-  // ========== SAVE EDITOR BUTTONS ==========
+  // ========== SAVE EDITOR ==========
   function getSave() {
     for (var i = 0; i < SAVE_KEYS.length; i++) {
       var data = localStorage.getItem(SAVE_KEYS[i]);
       if (data) return { key: SAVE_KEYS[i], data: data };
     }
     return null;
-  }
-
-  function setSave(key, data) {
-    localStorage.setItem(key, data);
   }
 
   function editSave(replacements) {
@@ -339,70 +281,36 @@ function applyAlwaysCatch() {
       var re = new RegExp(k + '="[^"]*"', "g");
       data = data.replace(re, k + '="' + replacements[k] + '"');
     });
-    setSave(s.key, data);
+    localStorage.setItem(s.key, data);
     location.reload();
   }
 
-  document.getElementById("a-credits").onclick = function () {
-    editSave({ coach_credit: "999999" });
-  };
-  document.getElementById("a-salary").onclick = function () {
-    editSave({ salary_cap: "500" });
-  };
-  document.getElementById("a-fans").onclick = function () {
-    editSave({ fans: "100000" });
-  };
-  document.getElementById("a-roster").onclick = function () {
-    editSave({ roster_limit: "60" });
-  };
+  document.getElementById("a-credits").onclick = function () { editSave({ coach_credit: "999999" }); };
+  document.getElementById("a-salary").onclick = function () { editSave({ salary_cap: "500" }); };
+  document.getElementById("a-fans").onclick = function () { editSave({ fans: "100000" }); };
+  document.getElementById("a-roster").onclick = function () { editSave({ roster_limit: "60" }); };
   document.getElementById("a-picks").onclick = function () {
     editSave({
-      draft_pick_1: "1",
-      draft_pick_2: "1",
-      draft_pick_3: "1",
-      draft_pick_4: "1",
-      draft_pick_5: "1",
-      draft_pick_6: "1",
-      draft_pick_7: "1"
+      draft_pick_1: "1", draft_pick_2: "1", draft_pick_3: "1",
+      draft_pick_4: "1", draft_pick_5: "1", draft_pick_6: "1", draft_pick_7: "1"
     });
   };
   document.getElementById("a-fac").onclick = function () {
-    editSave({
-      facility_stadium: "10",
-      facility_training: "10",
-      facility_rehab: "10"
-    });
+    editSave({ facility_stadium: "10", facility_training: "10", facility_rehab: "10" });
   };
+  document.getElementById("a-morale").onclick = function () { editSave({ team_morale: "100" }); };
 
-  document.getElementById("a-morale").onclick = function () {
-    editSave({ team_morale: "100" });
-  };
-
-  // Placeholder quick actions (can be expanded)
-  document.getElementById("a-td").onclick = function () {
-    alert("Give Touchdown is experimental – use in-game for now.");
-  };
-  document.getElementById("a-win").onclick = function () {
-    alert("Win Game is experimental.");
-  };
+  document.getElementById("a-td").onclick = function () { alert("Experimental - not fully working yet"); };
+  document.getElementById("a-win").onclick = function () { alert("Experimental - not fully working yet"); };
 
   // Export / Import
-  document.getElementById("a-export").onclick = function () {
-    exportBox.classList.add("show");
-  };
-  document.getElementById("export-cancel").onclick = function () {
-    exportBox.classList.remove("show");
-  };
+  document.getElementById("a-export").onclick = function () { exportBox.classList.add("show"); };
+  document.getElementById("export-cancel").onclick = function () { exportBox.classList.remove("show"); };
   document.getElementById("export-ok").onclick = function () {
     var s = getSave();
-    if (!s) {
-      alert("No save found.");
-      return;
-    }
+    if (!s) return alert("No save found.");
     var name = (exportName.value || "retrobowl-save").replace(/[^\w\-]+/g, "_");
-    var blob = new Blob([JSON.stringify({ localStorage: { [s.key]: s.data } }, null, 2)], {
-      type: "application/json"
-    });
+    var blob = new Blob([JSON.stringify({ localStorage: { [s.key]: s.data } }, null, 2)], { type: "application/json" });
     var a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = name + ".json";
@@ -434,9 +342,7 @@ function applyAlwaysCatch() {
     e.target.value = "";
   };
 
-  document.getElementById("a-reload").onclick = function () {
-    location.reload();
-  };
+  document.getElementById("a-reload").onclick = function () { location.reload(); };
 
   // Starter save prompt
   var alertBox = document.getElementById("jax-alert");
@@ -464,13 +370,4 @@ function applyAlwaysCatch() {
         alertBox.classList.remove("show");
       });
   };
-
-  // Sync initial checkbox states
-  function syncValues() {
-    document.querySelectorAll("[data-mod]").forEach(function (el) {
-      var mod = el.getAttribute("data-mod");
-      el.checked = !!gameplayMods[mod];
-    });
-  }
-  syncValues();
 })();
