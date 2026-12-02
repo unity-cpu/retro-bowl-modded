@@ -14,38 +14,54 @@ canvas{image-rendering:optimizeSpeed;image-rendering:pixelated;touch-action:none
 div.gm4html5_div_class{margin:0;padding:0;border:0}
 #GM4HTML5_loadingscreen{display:none!important}
 
-/* ===== MOD BUTTON ===== */
+/* Animated gradient */
+@keyframes purpleFlow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes textShine {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+/* MOD BUTTON */
 #jax-open{
   position:fixed;top:14px;right:14px;z-index:10000;
   font-family:"Press Start 2P",monospace;font-size:11px;color:#fff;
-  background:linear-gradient(135deg,#7c3aed,#a855f7);
-  border:2px solid rgba(255,255,255,0.4);
+  background:linear-gradient(135deg,#7c3aed,#c084fc,#ffffff);
+  background-size:200% 200%;
+  animation:purpleFlow 4s ease infinite;
+  border:2px solid rgba(255,255,255,0.5);
   border-radius:10px;padding:12px 16px;cursor:pointer;
-  box-shadow:0 4px 20px rgba(124,58,237,0.5);
-  transition:opacity .2s,transform .15s;
+  box-shadow:0 4px 20px rgba(124,58,237,0.55);
+  transition:transform .15s;
 }
-#jax-open:hover{transform:scale(1.04)}
+#jax-open:hover{transform:scale(1.05)}
 #jax-open.hidden{opacity:0;visibility:hidden;pointer-events:none}
 
-/* ===== DIMMER ===== */
+/* DIMMER */
 #jax-dimmer{
   position:fixed;inset:0;z-index:9999;
-  background:rgba(0,0,0,0.55);
+  background:rgba(0,0,0,0.6);
   opacity:0;visibility:hidden;pointer-events:none;
   transition:opacity .25s;
 }
 #jax-dimmer.visible{opacity:1;visibility:visible;pointer-events:auto}
 
-/* ===== PANEL ===== */
+/* PANEL */
 #jax-panel{
   position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(0.92);
   z-index:10001;width:min(420px,94vw);max-height:88vh;overflow-y:auto;
-  background:linear-gradient(160deg,rgba(88,28,135,0.92),rgba(124,58,237,0.88),rgba(255,255,255,0.12));
-  border:2px solid rgba(255,255,255,0.35);
+  background:linear-gradient(135deg,#5b21b6,#7c3aed,#a855f7,#e9d5ff,#ffffff);
+  background-size:300% 300%;
+  animation:purpleFlow 8s ease infinite;
+  border:2px solid rgba(255,255,255,0.45);
   border-radius:16px;
   font-family:"Press Start 2P",monospace;color:#fff;
-  box-shadow:0 12px 40px rgba(124,58,237,0.45);
-  backdrop-filter:blur(10px);
+  box-shadow:0 12px 40px rgba(124,58,237,0.5);
+  backdrop-filter:blur(8px);
   opacity:0;visibility:hidden;pointer-events:none;
   transition:opacity .25s,transform .25s;
 }
@@ -55,21 +71,31 @@ div.gm4html5_div_class{margin:0;padding:0;border:0}
 }
 
 #jax-head{
-  background:linear-gradient(90deg,#6d28d9,#a855f7);
+  background:rgba(0,0,0,0.25);
   padding:14px 16px;display:flex;justify-content:space-between;align-items:center;
-  border-bottom:1px solid rgba(255,255,255,0.2);
+  border-bottom:1px solid rgba(255,255,255,0.25);
   position:sticky;top:0;z-index:2;
 }
-#jax-title{font-size:12px;letter-spacing:0.5px}
+
+#jax-title{
+  font-size:13px;
+  background:linear-gradient(90deg,#ffffff,#e9d5ff,#c084fc,#a855f7,#ffffff);
+  background-size:200% auto;
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+  animation:textShine 3s linear infinite;
+}
+
 #jax-close{
-  background:rgba(255,255,255,0.15);border:none;color:#fff;
+  background:rgba(255,255,255,0.2);border:none;color:#fff;
   width:28px;height:28px;border-radius:8px;font-size:14px;cursor:pointer;
 }
 
 .mod-category{padding:14px 16px 8px}
 .mod-category h2{
-  font-size:10px;color:#e9d5ff;margin:0 0 10px;
-  letter-spacing:1px;border-bottom:1px solid rgba(255,255,255,0.15);
+  font-size:10px;color:#f3e8ff;margin:0 0 10px;
+  letter-spacing:1px;border-bottom:1px solid rgba(255,255,255,0.2);
   padding-bottom:6px;
 }
 
@@ -77,38 +103,37 @@ div.gm4html5_div_class{margin:0;padding:0;border:0}
   display:flex;align-items:center;gap:10px;
   font-size:10px;margin:8px 0;cursor:pointer;user-select:none;
 }
-.mod-toggle input{accent-color:#c084fc;width:15px;height:15px}
+.mod-toggle input{accent-color:#e9d5ff;width:15px;height:15px}
 
-label[style*="PLAYER SPEED"]{display:block;margin:14px 0 6px;font-size:9px;color:#e9d5ff}
-#v-speed{flex:1;accent-color:#c084fc}
-#v-speed-label{font-size:11px;min-width:42px;color:#f3e8ff}
+#v-speed{flex:1;accent-color:#e9d5ff}
+#v-speed-label{font-size:12px;min-width:46px;color:#fff}
 
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .fullbtn,button.fullbtn{
   width:100%;padding:11px;margin-top:6px;
   background:linear-gradient(90deg,#7c3aed,#a855f7);
-  border:1px solid rgba(255,255,255,0.3);border-radius:8px;
+  border:1px solid rgba(255,255,255,0.35);border-radius:8px;
   color:#fff;font-family:"Press Start 2P",monospace;font-size:10px;cursor:pointer;
 }
-.fullbtn:hover{filter:brightness(1.1)}
+.fullbtn:hover{filter:brightness(1.12)}
 
 #jax-foot{
   padding:12px 16px 16px;text-align:center;
-  border-top:1px solid rgba(255,255,255,0.12);
+  border-top:1px solid rgba(255,255,255,0.15);
 }
-#jax-foot a{color:#e9d5ff;font-size:9px;text-decoration:none}
+#jax-foot a{color:#f3e8ff;font-size:9px;text-decoration:none}
 #jax-foot a:hover{text-decoration:underline}
 
 /* Alert & Export */
 #jax-alert,#jax-export{
   position:fixed;inset:0;z-index:10002;
-  background:rgba(0,0,0,0.6);display:none;
+  background:rgba(0,0,0,0.65);display:none;
   align-items:center;justify-content:center;
 }
 #jax-alert.show,#jax-export.show{display:flex}
 #jax-alert .box,#jax-export .box{
-  background:linear-gradient(160deg,#5b21b6,#7c3aed);
-  border:2px solid rgba(255,255,255,0.3);border-radius:14px;
+  background:linear-gradient(135deg,#5b21b6,#7c3aed,#a855f7);
+  border:2px solid rgba(255,255,255,0.4);border-radius:14px;
   padding:20px;width:min(340px,90vw);text-align:center;
   font-family:"Press Start 2P",monospace;color:#fff;font-size:11px;
 }
