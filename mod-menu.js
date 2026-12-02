@@ -288,11 +288,13 @@
     }
 
     // Catch / Interceptions
+// Catch / Interceptions
     if (typeof window._j31 === "function" && !window._j31.__jaxHooked) {
       var origCatch = window._j31;
       window._j31 = function (player) {
+        // Only block interceptions
         if (gameplayMods.noInterceptions && player && !player._lT) return 0;
-        if (gameplayMods.alwaysCatch && player && (player._lT === true || player._lT === 1)) return 1;
+    
         return origCatch.apply(this, arguments);
       };
       window._j31.__jaxHooked = true;
