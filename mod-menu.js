@@ -46,7 +46,7 @@
   if (typeof window._Q_ === "function") {
     window._Q_ = function () {
       tickerMessageIndex = (tickerMessageIndex + 1) % 2;
-      return tickerMessageIndex === 0 ? "UNITY MOD MENU" : "Purple Edition";
+      return tickerMessageIndex === 0 ? "UNITY MOD MENU MAKE SURE TO LIKE THE GITHUB <3" : "THANKS FOR THE SUPPORT <3";
     };
   }
 
