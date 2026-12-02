@@ -289,17 +289,14 @@
 
     // Catch / Interceptions
 // Catch / Interceptions
-    var originalCatch = window._j31;
-    if (typeof originalCatch === "function" && !originalCatch.__jaxHooked) {
+// Catch / Interceptions
+    if (typeof window._j31 === "function" && !window._j31.__jaxHooked) {
+      var originalCatch = window._j31;
       window._j31 = function (_bi, _ci) {
-        // Prevent defenders from catching
+        // Only block interceptions
         if (gameplayMods.noInterceptions && _bi && !_bi._lT) return 0;
     
-        // Force your players to catch
-        if (gameplayMods.alwaysCatch && _bi && (_bi._lT === true || _bi._lT === 1)) {
-          return 1; // force successful catch
-        }
-    
+        // Let the game handle normal catches
         return originalCatch.apply(this, arguments);
       };
       window._j31.__jaxHooked = true;
